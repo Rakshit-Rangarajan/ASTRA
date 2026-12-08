@@ -1,6 +1,6 @@
 # CLAUDE_CONFIG_DIR overrides ~/.claude, matching where the hooks write the flag (issue #34)
 $ClaudeDir = if ($env:CLAUDE_CONFIG_DIR) { $env:CLAUDE_CONFIG_DIR } else { Join-Path $HOME ".claude" }
-$Flag = Join-Path $ClaudeDir ".ponytail-active"
+$Flag = Join-Path $ClaudeDir ".astra-active"
 if (-not (Test-Path $Flag)) {
     exit 0
 }

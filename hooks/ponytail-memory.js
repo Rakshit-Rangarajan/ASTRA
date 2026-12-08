@@ -125,23 +125,4 @@ function context(prompt, matches) {
   return lines.join('\n');
 }
 module.exports={enabled,project,openStore,lexical,cosine,cleanLesson,embed,learn,recall,decide,context};
-if (require.main===module) (async()=>{
-  if (!enabled()) throw new Error('Set PONYTAIL_MEMORY=1 to enable local memory');
-  const [command,...args]=process.argv.slice(2);
-  const repo=project();
-  const db=openStore();
-  try {
-    if (command==='learn') {
-      const input=fs.readFileSync(0,'utf8');
-      if(input.length>12000) throw new Error('Lesson too long');
-      console.log(JSON.stringify(await learn(db,repo,JSON.parse(input))));
-    } else if (command==='recall' || command==='decide') {
-      const q=args.join(' ');
-      const matches=await recall(db,repo,q);
-      console.log(JSON.stringify(command==='recall'?matches:decide(q,matches),null,2));
-    } else if (command==='purge') {
-      if(args[0]!=='--confirm') throw new Error('Use purge --confirm to delete this repository’s memory');
-      console.log(JSON.stringify({deleted:db.prepare('DELETE FROM lessons WHERE repo=?').run(repo.id).changes}));
-    } else throw new Error('Usage: learn (JSON stdin) | recall QUERY | decide QUERY | purge --confirm');
-  } finally {db.close();}
-})().catch(e=>{console.error(e.message);process.exitCode=1;});
+if (require.main===module) require('./astra').main().catch(e=>{console.error(e.message);process.exitCode=1;});

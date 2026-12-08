@@ -8,12 +8,12 @@ const m=require('../hooks/ponytail-memory');
 const w=require('../hooks/astra');
 test('quality gate records observed exit status; only successful clean commits are learned',async t=>{
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'astra-workflow-'));
-  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+
   const root=path.join(dir,'repo');fs.mkdirSync(root);
   const git=(...args)=>execFileSync('git',args,{cwd:root,stdio:'ignore'});
   git('init');git('config','user.name','ASTRA test');git('config','user.email','test@example.invalid');
   fs.writeFileSync(path.join(root,'test.txt'),'hello\n');git('add','.');git('commit','-m','initial');
-  const db=m.openStore(path.join(dir,'db.sqlite'));t.after(()=>db.close());
+  const db=m.openStore(path.join(dir,'db.sqlite'));t.after(()=>{db.close();fs.rmSync(dir,{recursive:true,force:true});});
   const repo=m.project(root);
   assert.equal((await w.verify(db,root,[process.execPath,'-e','process.exit(1)'])).passed,false);
   assert.equal(w.report(db,repo).lessons,0);
