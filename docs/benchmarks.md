@@ -6,7 +6,7 @@ Upstream v5 metrics are upstream-reported results, not a local reproduction. AST
 
 ## Comparison source
 
-[Pinned upstream benchmark](https://github.com/Rakshit-Rangarajan/ponytail/blob/ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10/benchmarks/results/2026-10-07-agentic.md): 39 tasks × 5 repetitions × 3 arms (585 sessions), headless Claude Code, default effort, fresh folders, host memory and Bash disabled. Results are normalized per task and aggregated by geometric mean.
+Historical upstream v5 benchmark, credited to DietrichGebert (2026-10-07), preserved in the imported source snapshot `ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10`, file `benchmarks/results/2026-10-07-agentic.md`: 39 tasks × 5 repetitions × 3 arms (585 sessions), headless Claude Code, default effort, fresh folders, host memory and Bash disabled. Results are normalized per task and aggregated by geometric mean.
 
 ## Projection assumptions
 

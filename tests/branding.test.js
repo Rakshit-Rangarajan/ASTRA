@@ -13,15 +13,14 @@ function check(dir,relative=''){
   assert.doesNotMatch(rel,sourcePattern,'Retired name in path: '+rel);
   const full=path.join(dir,entry.name);
   if(entry.isDirectory())check(full,rel);
-  else if(entry.isFile()&&(/\.(js|json|md|sh|ps1|ts)$/i.test(entry.name)||entry.name==='LICENSE')){
-   let body=fs.readFileSync(full,'utf8');
-   // Preserve the single historical benchmark source URL, not runtime branding.
-   if(rel==='docs/benchmarks.md')body=body.replace(/https:\/\/github\.com\/Rakshit-Rangarajan\/[^/]+\/blob\/[a-f0-9]+\/benchmarks\/results\/2026-10-07-agentic\.md/,'[source]');
+  else if(entry.isFile()&&(/\.(js|json|md|sh|ps1|ts)$/i.test(entry.name)||entry.name==='LICENSE'||entry.name==='.gitignore')){
+   const body=fs.readFileSync(full,'utf8');
+
    assert.ok(!sourcePattern.test(body),'Retired name in '+rel);
   }
  }
 }
-test('all source paths and text use ASTRA branding except benchmark source provenance',()=>check(root));
+test('all source paths and text use ASTRA branding without exceptions',()=>check(root));
 test('configuration and installed database location remain stable',()=>{
  const cfg=require('../hooks/astra-config'),mem=require('../hooks/astra-memory');
  const expected=path.join(cfg.getConfigDir(),'memory.sqlite');
