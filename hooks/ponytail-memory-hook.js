@@ -15,7 +15,7 @@ async function finish() {
   try {
     const data=JSON.parse(input.replace(/^\uFEFF/,''));
     const prompt=data.prompt;
-    if(typeof prompt!=='string'||!prompt.trim()||/^[/$@]ponytail/i.test(prompt)||isDeactivationCommand(prompt)) return;
+    if(typeof prompt!=='string'||!prompt.trim()||/^[/$@](?:ponytail|astra)(?:\b|:)/i.test(prompt)||isDeactivationCommand(prompt)) return;
     const repo=memory.project(data.cwd || process.cwd());
     const db=memory.openStore();
     let matches, context;

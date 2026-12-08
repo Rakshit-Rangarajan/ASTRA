@@ -39,7 +39,7 @@ function normalizePersistedMode(mode) {
 // message to be the command, ignoring case and trailing punctuation.
 function isDeactivationCommand(text) {
   const t = String(text || '').trim().toLowerCase().replace(/[.!?\s]+$/, '');
-  return t === 'stop ponytail' || t === 'normal mode';
+  return t === 'stop ponytail' || t === 'stop astra' || t === 'normal mode';
 }
 
 // ponytail: only embed the plugin install path in a statusline shell command when
@@ -82,7 +82,7 @@ function getDefaultMode() {
   // ponytail: a default must be a runtime level (off/lite/full/ultra); review is
   // a session-only mode, never a valid default (#377). Normalize here so values
   // with whitespace or mixed casing still resolve correctly.
-  const envMode = normalizeMode(process.env.PONYTAIL_DEFAULT_MODE);
+  const envMode = normalizeMode(process.env.ASTRA_DEFAULT_MODE ?? process.env.PONYTAIL_DEFAULT_MODE);
   if (envMode) {
     return envMode;
   }

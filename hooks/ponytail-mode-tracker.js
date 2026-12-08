@@ -4,7 +4,6 @@
 
 const fs = require('fs');
 const path = require('path');
-const { spawn } = require('child_process');
 const { getClaudeDir, getDefaultMode, isDeactivationCommand, writeDefaultMode } = require('./ponytail-config');
 const {
   clearMode,
@@ -30,7 +29,7 @@ function finish() {
   try {
     // Strip UTF-8 BOM some shells prepend when piping (breaks JSON.parse)
     const data = JSON.parse(input.replace(/^\uFEFF/, ''));
-    const prompt = (data.prompt || '').trim().toLowerCase();
+    const prompt = (data.prompt || '').trim().toLowerCase().replace(/^([/@$])astra(?=\s|$)/,'$1ponytail').replace(/^([/@$])astra:astra(?=\s|$)/,'$1ponytail:ponytail');
 
     // Cursor with the always-on rule in the workspace: no hook can change or
     // switch off a rule, so answer the command with the notice instead of
@@ -75,31 +74,8 @@ function finish() {
           // notice into it. mode stays null, so the session level is untouched.
           if (!isQoder) return; // don't fall through to the session-mode switch
         }
-        // `/ponytail band [on|off]` shows or hides the band above the Claude Code
-        // prompt (hooks/band reads this flag). It outlives the session; absent = shown.
-        // Other hosts have no band, so there the word stays an unknown argument.
-        if (arg === 'band' && !isCopilot && !isCodex && !isQoder && !isCodeBuddy && !isCursor) {
-          // `/ponytail band import`: past sessions into the board, in the background, so the prompt
-          // is answered right away while the transcripts are read. Detached, it outlives this hook's
-          // process.exit below.
-          if (parts[2] === 'import') {
-            spawn(process.execPath, [path.join(__dirname, 'ponytail-band-import.js')], { detached: true, stdio: 'ignore' });
-            writeHookOutput('UserPromptSubmit', readMode() || 'off', 'PONYTAIL BAND IMPORT: past Claude Code sessions (cost, agent time, tokens) are being added to the board in the background. Open the board in a minute. Confirm in one short line.');
-            return;
-          }
-          const flag = path.join(getClaudeDir(), '.ponytail-band');
-          let hidden = false;
-          try { hidden = fs.readFileSync(flag, 'utf8').trim() === 'off'; } catch (e) {}
-          const show = parts[2] === 'on' ? true : parts[2] === 'off' ? false : hidden;
-          if (show) {
-            try { fs.unlinkSync(flag); } catch (e) {}
-          } else {
-            fs.mkdirSync(path.dirname(flag), { recursive: true });
-            fs.writeFileSync(flag, 'off');
-          }
-          writeHookOutput('UserPromptSubmit', readMode() || 'off', show
-            ? 'PONYTAIL BAND ON: the band shows above the prompt again. The ponytail level is unchanged. Confirm in one short line.'
-            : 'PONYTAIL BAND OFF: the band above the prompt is hidden, `/ponytail band` brings it back. The ponytail level is unchanged. Confirm in one short line.');
+        if (arg === 'band') {
+          writeHookOutput('UserPromptSubmit', readMode() || 'off', 'ASTRA Pulse: use the astra stats or astra dashboard CLI. Transcript import is disabled.');
           return;
         }
         if (arg === 'lite') mode = 'lite';
