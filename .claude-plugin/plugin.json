@@ -1,0 +1,11 @@
+{
+  "name": "astra",
+  "version": "0.3.1",
+  "description": "Adaptive Software Task Reasoning & Augmentation",
+  "author": {
+    "name": "Rakshit Rangarajan"
+  },
+  "homepage": "https://github.com/Rakshit-Rangarajan/ASTRA",
+  "repository": "https://github.com/Rakshit-Rangarajan/ASTRA",
+  "license": "MIT"
+}

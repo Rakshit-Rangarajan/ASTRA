@@ -1,0 +1,60 @@
+{
+  "description": "ASTRA native Claude Code hooks",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/ponytail-activate.js"
+            ],
+            "timeout": 15,
+            "statusMessage": "Initializing ASTRA engineering memory..."
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/ponytail-subagent.js"
+            ],
+            "timeout": 15,
+            "statusMessage": "Loading ASTRA engineering rules..."
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/ponytail-mode-tracker.js"
+            ],
+            "timeout": 15,
+            "statusMessage": "Tracking ASTRA mode..."
+          },
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/ponytail-memory-hook.js"
+            ],
+            "timeout": 15,
+            "statusMessage": "Retrieving ASTRA engineering memory..."
+          }
+        ]
+      }
+    ]
+  }
+}
