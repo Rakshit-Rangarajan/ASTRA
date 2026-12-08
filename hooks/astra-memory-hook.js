@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // Claude Code / Codex: default-local retrieval, never blocks coding if unavailable.
-const memory = require('./ponytail-memory');
+const memory = require('./astra-memory');
 if (!memory.enabled()) process.exit(0);
 const path = require('node:path');
-const runtime = require('./ponytail-runtime');
-const {isDeactivationCommand} = require('./ponytail-config');
+const runtime = require('./astra-runtime');
+const {isDeactivationCommand} = require('./astra-config');
 if (runtime.isCopilot || runtime.isQoder || runtime.isCursor || runtime.isCodeBuddy || !runtime.readMode() || runtime.readMode()==='off') process.exit(0);
 const workflow = require('./astra');
 let input='', done=false;
@@ -15,7 +15,7 @@ async function finish() {
   try {
     const data=JSON.parse(input.replace(/^\uFEFF/,''));
     const prompt=data.prompt;
-    if(typeof prompt!=='string'||!prompt.trim()||/^[/$@](?:ponytail|astra)(?:\b|:)/i.test(prompt)||isDeactivationCommand(prompt)) return;
+    if(typeof prompt!=='string'||!prompt.trim()||/^[/$@]astra(?:\b|:)/i.test(prompt)||isDeactivationCommand(prompt)) return;
     const repo=memory.project(data.cwd || process.cwd());
     const db=memory.openStore();
     let matches, context;
