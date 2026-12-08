@@ -1,29 +1,29 @@
 #!/usr/bin/env node
-// ponytail — Claude Code SubagentStart hook
+// astra — Claude Code SubagentStart hook
 //
 // SessionStart context is parent-thread only and never reaches subagents, so
-// without this every Task-spawned agent runs ponytail-unaware (issue #252).
-// When ponytail mode is active, inject the same ruleset into each subagent.
+// without this every Task-spawned agent runs astra-unaware (issue #252).
+// When astra mode is active, inject the same ruleset into each subagent.
 //
-// Scoping (opt-in, issue #506): set PONYTAIL_SUBAGENT_MATCHER to a regex and
+// Scoping (opt-in, issue #506): set ASTRA_SUBAGENT_MATCHER to a regex and
 // the ruleset is injected only into subagents whose agent_type matches. The
 // regex is unanchored and case-insensitive — "explore|general" matches either,
 // "^general$" is exact. Unset means inject into every subagent, as before.
 
-const { getPonytailInstructions } = require('./ponytail-instructions');
-const { readMode, writeHookOutput } = require('./ponytail-runtime');
+const { getAstraInstructions } = require('./astra-instructions');
+const { readMode, writeHookOutput } = require('./astra-runtime');
 const vm = require('vm');
 
 const mode = readMode();
 
-// Absent flag or off → ponytail isn't active; inject nothing.
+// Absent flag or off → astra isn't active; inject nothing.
 if (!mode || mode === 'off') {
   process.exit(0);
 }
 
 function inject() {
   try {
-    writeHookOutput('SubagentStart', mode, getPonytailInstructions(mode));
+    writeHookOutput('SubagentStart', mode, getAstraInstructions(mode));
   } catch (e) {
     // Silent fail — a stdout error at hook exit must not surface as a hook failure.
   }
@@ -32,8 +32,8 @@ function inject() {
 // A bad regex must never crash the hook; treat it as "no matcher" and inject.
 let matcherRe = null;
 try {
-  if (process.env.PONYTAIL_SUBAGENT_MATCHER) {
-    matcherRe = new RegExp(process.env.PONYTAIL_SUBAGENT_MATCHER, 'i');
+  if (process.env.ASTRA_SUBAGENT_MATCHER) {
+    matcherRe = new RegExp(process.env.ASTRA_SUBAGENT_MATCHER, 'i');
   }
 } catch (e) {
   matcherRe = null;

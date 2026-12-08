@@ -1,17 +1,17 @@
 #!/usr/bin/env node
-// ponytail — Claude Code SessionStart activation hook (also Codex, Copilot,
+// astra — Claude Code SessionStart activation hook (also Codex, Copilot,
 // Grok, CodeBuddy and Cursor sessionStart)
 //
 // Runs on every session start:
-//   1. Writes flag file at $CLAUDE_CONFIG_DIR/.ponytail-active (defaults to ~/.claude; statusline reads this)
-//   2. Emits ponytail ruleset as hidden SessionStart context
+//   1. Writes flag file at $CLAUDE_CONFIG_DIR/.astra-active (defaults to ~/.claude; statusline reads this)
+//   2. Emits astra ruleset as hidden SessionStart context
 //   3. Detects missing statusline config and emits setup nudge
 
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
-const { getDefaultMode, getClaudeDir, isShellSafe } = require('./ponytail-config');
-const { getPonytailInstructions } = require('./ponytail-instructions');
+const { getDefaultMode, getClaudeDir, isShellSafe } = require('./astra-config');
+const { getAstraInstructions } = require('./astra-instructions');
 const {
   clearMode,
   cursorRuleNotice,
@@ -23,7 +23,7 @@ const {
   readMode,
   setMode,
   writeHookOutput,
-} = require('./ponytail-runtime');
+} = require('./astra-runtime');
 
 const claudeDir = getClaudeDir();
 const settingsPath = path.join(claudeDir, 'settings.json');
@@ -59,27 +59,27 @@ function activate(mode) {
     // Silent fail -- flag is best-effort, don't block the hook
   }
 
-  // 2. Emit the ponytail ruleset, filtered to the active intensity level.
-  let output = getPonytailInstructions(mode);
+  // 2. Emit the astra ruleset, filtered to the active intensity level.
+  let output = getAstraInstructions(mode);
   // Initialize the embedded store only for an enabled, active Git workspace.
   // SQLite comes with Node; an unsupported runtime must not block the agent.
   if (!isCopilot && !isCursor && !isCodeBuddy) try {
-    const ready = require('./ponytail-memory').initialize(projectDirForMemory());
+    const ready = require('./astra-memory').initialize(projectDirForMemory());
     if (ready.enabled && ready.vectorSearch) output += '\n\nASTRA memory ready: local SQLite vector retrieval, no server required.';
   } catch (e) { /* no Git workspace or embedded SQLite unavailable; coding still works */ }
 
   // 2b. Codebase map: what already exists, so "reuse first" costs no search. Fail open: the map
   // gets 3 s, well inside the 15 s hook limit, so a stalled map never costs the rules (#1079, #1157).
   // shortcut: a map slower than 3 s is still dropped; a cached per-repo map would lift that if it shows up.
-  if (mode !== 'review' && process.env.PONYTAIL_MAP !== '0') try {
-    const map = execFileSync(process.execPath, [path.join(__dirname, 'ponytail-map.js')], {
+  if (mode !== 'review' && process.env.ASTRA_MAP !== '0') try {
+    const map = execFileSync(process.execPath, [path.join(__dirname, 'astra-map.js')], {
       encoding: 'utf8', timeout: 3000, maxBuffer: 64 * 1024, stdio: ['ignore', 'pipe', 'ignore'],
     }).trimEnd();
     if (map) output += '\n\n' + map;
   } catch (e) { /* no map */ }
 
   // 3. Detect missing statusline config — nudge Claude to help set it up
-  if (!isCodex && !isCopilot && !isCursor && !isCodeBuddy) try {
+  if (process.env.ASTRA_STATUSLINE === '1' && !isCodex && !isCopilot && !isCursor && !isCodeBuddy) try {
     const isWindows = process.platform === 'win32';
     let statusCommand = null;
     if (fs.existsSync(settingsPath)) {
@@ -95,7 +95,7 @@ function activate(mode) {
     // plugin version that has since been deleted. Only absolute paths are checked,
     // so ~ or $HOME forms are never mistaken for missing files.
     const ref = statusCommand &&
-      statusCommand.match(/"([^"]*ponytail-statusline\.(?:sh|ps1))"|(\S*ponytail-statusline\.(?:sh|ps1))/);
+      statusCommand.match(/"([^"]*astra-statusline\.(?:sh|ps1))"|(\S*astra-statusline\.(?:sh|ps1))/);
     const refPath = ref ? (ref[1] || ref[2]) : null;
     // isShellSafe keeps quotes, newlines and shell metacharacters from
     // settings.json out of the model context.
@@ -106,19 +106,19 @@ function activate(mode) {
       (!isWindows || /^([A-Za-z]:[\\/]|\\\\)/.test(refPath));
     const stalePath = checkable && !fs.existsSync(refPath) ? refPath : null;
 
-    // The plugin root is a versioned cache dir (.../ponytail/4.12.0/) that Claude
+    // The plugin root is a versioned cache dir (.../astra/4.12.0/) that Claude
     // Code deletes on update, so a statusLine pointing into it goes blank after the
     // next update (#1032). Point it at a copy in the config dir instead. A statusLine
-    // that already runs ponytail keeps its script type, so its copy stays fresh.
+    // that already runs astra keeps its script type, so its copy stays fresh.
     const usePs1 = refPath ? refPath.endsWith('.ps1') : isWindows;
-    const scriptName = usePs1 ? 'ponytail-statusline.ps1' : 'ponytail-statusline.sh';
+    const scriptName = usePs1 ? 'astra-statusline.ps1' : 'astra-statusline.sh';
     const scriptPath = path.join(claudeDir, scriptName);
 
     // Nudge at most once — the flag file marks that the user has already seen
     // (and implicitly declined) the statusline setup offer. Repeating it every
     // session start turns a helpful hint into a nag. A broken path is nudged once
     // per path: the flag records it.
-    const nudgeFlagPath = path.join(claudeDir, '.ponytail-statusline-nudged');
+    const nudgeFlagPath = path.join(claudeDir, '.astra-statusline-nudged');
     let nudged = null;
     try { nudged = fs.readFileSync(nudgeFlagPath, 'utf8'); } catch (e) { /* not nudged yet */ }
     const nudge = stalePath ? nudged !== stalePath : statusCommand === null && nudged === null;
@@ -143,8 +143,8 @@ function activate(mode) {
       if (stalePath) {
         output += "\n\n" +
           "STATUSLINE BROKEN: The statusLine in " + settingsPath + " runs " + stalePath +
-          ", which no longer exists (the ponytail plugin was updated and its old version removed), " +
-          "so the ponytail badge is blank. Replace that path with " + scriptPath + ", which survives updates, " +
+          ", which no longer exists (the astra plugin was updated and its old version removed), " +
+          "so the astra badge is blank. Replace that path with " + scriptPath + ", which survives updates, " +
           "quoting it for your shell. Keep the rest of the command. " +
           "Proactively offer to fix this for the user on first interaction.";
       } else if (isShellSafe(scriptPath)) {
@@ -154,16 +154,16 @@ function activate(mode) {
         const statusLineSnippet =
           '"statusLine": { "type": "command", "command": ' + JSON.stringify(command) + ' }';
         output += "\n\n" +
-          "STATUSLINE SETUP NEEDED: The ponytail plugin includes a statusline badge showing active mode " +
-          "(e.g. [PONYTAIL], [PONYTAIL:ULTRA]). It is not configured yet. " +
+          "STATUSLINE SETUP NEEDED: The astra plugin includes a statusline badge showing active mode " +
+          "(e.g. [ASTRA], [ASTRA:ULTRA]). It is not configured yet. " +
           "To enable, add this to " + settingsPath + ": " +
           statusLineSnippet + " " +
           "Proactively offer to set this up for the user on first interaction.";
       } else {
-        // ponytail: config dir path has shell metacharacters; don't embed it in a
+        // astra: config dir path has shell metacharacters; don't embed it in a
         // command snippet; have the agent wire it up by hand instead.
         output += "\n\n" +
-          "STATUSLINE SETUP NEEDED: The ponytail plugin includes a statusline badge showing active mode. " +
+          "STATUSLINE SETUP NEEDED: The astra plugin includes a statusline badge showing active mode. " +
           "Its path contains characters unsafe to embed in a shell command, so configure it manually: " +
           "add a statusLine command of type \"command\" that runs " + scriptName +
           " from " + claudeDir + " to " + settingsPath + ", quoting/escaping the path for your shell. " +
@@ -182,7 +182,7 @@ function activate(mode) {
 }
 
 // Compaction re-runs SessionStart inside the same conversation, so it keeps the
-// live level (or stays off after "stop ponytail") instead of resetting to the
+// live level (or stays off after "stop astra") instead of resetting to the
 // default. Claude Code and Codex pass the trigger as `source` on stdin; reading
 // it there keeps the hook entry, and the trust Codex gave it, unchanged.
 let input = '';
