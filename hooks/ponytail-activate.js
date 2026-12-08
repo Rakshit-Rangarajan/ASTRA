@@ -28,6 +28,8 @@ const {
 const claudeDir = getClaudeDir();
 const settingsPath = path.join(claudeDir, 'settings.json');
 
+function projectDirForMemory() { return process.env.CLAUDE_PROJECT_DIR || process.cwd(); }
+
 function activate(mode) {
   // "off" mode — skip activation entirely, don't write flag or emit rules
   if (mode === 'off') {
@@ -59,6 +61,12 @@ function activate(mode) {
 
   // 2. Emit the ponytail ruleset, filtered to the active intensity level.
   let output = getPonytailInstructions(mode);
+  // Initialize the embedded store only for an enabled, active Git workspace.
+  // SQLite comes with Node; an unsupported runtime must not block the agent.
+  if (!isCopilot && !isCursor && !isCodeBuddy) try {
+    const ready = require('./ponytail-memory').initialize(projectDirForMemory());
+    if (ready.enabled && ready.vectorSearch) output += '\n\nASTRA memory ready: local SQLite vector retrieval, no server required.';
+  } catch (e) { /* no Git workspace or embedded SQLite unavailable; coding still works */ }
 
   // 2b. Codebase map: what already exists, so "reuse first" costs no search. Fail open: the map
   // gets 3 s, well inside the 15 s hook limit, so a stalled map never costs the rules (#1079, #1157).

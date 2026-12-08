@@ -51,11 +51,17 @@ async function verify(db,cwd,argv,lesson=null){
   return {passed:true,commit:repo.commit,lesson:stored.id,verification:'Exit status verified; scope and adequacy of supplied check are not independently assessed'};
 }
 async function main(args=process.argv.slice(2)){
-  if(!memory.enabled())throw Error('Set ASTRA_MEMORY=1 (or legacy PONYTAIL_MEMORY=1) to enable local memory');
   const [cmd,...rest]=args;
-  if(!['verify','stats','dashboard','purge','learn','recall','decide'].includes(cmd))throw Error('Usage: astra verify [--lesson FILE] -- EXEC ARG... | stats | dashboard | purge --confirm | learn | recall QUERY | decide QUERY');
-  const db=memory.openStore();
+  if(cmd==='doctor'){
+    const info={node:process.version,memoryEnabled:memory.enabled(),database:memory.databasePath()};
+    try{const db=memory.openStore(':memory:');try{Object.assign(info,require('./astra-vector-store').health(db));}finally{db.close();}}catch(e){info.error=e.message;process.exitCode=1;}
+    console.log(JSON.stringify(info,null,2));return;
+  }
+  if(!memory.enabled())throw Error('ASTRA memory is disabled; unset ASTRA_MEMORY or set it to 1');
+  if(cmd==='init'){console.log(JSON.stringify(memory.initialize(),null,2));return;}
+  if(!['verify','stats','dashboard','purge','learn','recall','decide'].includes(cmd))throw Error('Usage: astra init | doctor | verify [--lesson FILE] -- EXEC ARG... | stats | dashboard | purge --confirm | learn | recall QUERY | decide QUERY');
   const repo=memory.project();
+  const db=memory.openStore();
   try{
     if(cmd==='verify'){
       const i=rest.indexOf('--');

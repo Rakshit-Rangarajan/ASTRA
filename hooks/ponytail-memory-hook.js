@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Claude Code / Codex: optional retrieval, never blocks coding if unavailable.
+// Claude Code / Codex: default-local retrieval, never blocks coding if unavailable.
 const memory = require('./ponytail-memory');
 if (!memory.enabled()) process.exit(0);
 const path = require('node:path');
