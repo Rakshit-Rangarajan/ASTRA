@@ -29,3 +29,17 @@ node /path/to/ASTRA/hooks/ponytail-memory.js recall "database crash"
 See [memory documentation](docs/engineering-memory.md). Legacy environment variables are temporarily retained; ASTRA configuration uses its own directory. No paid API required. No automatic publishing or hosted CI configured.
 
 Run `npm test` locally. Stage is integration; main is release. Do not merge until validation passes. See [roadmap](docs/roadmap.md). Token savings have not been measured yet.
+
+## ASTRA workflow (v0.2.0)
+
+Set `ASTRA_MEMORY=1` (legacy `PONYTAIL_MEMORY=1` also works). Use `ASTRA_EMBED_MODEL` to opt into a local Ollama model. From a target Git checkout:
+
+```sh
+node /path/to/ASTRA/hooks/astra.js recall 'database crash'
+node /path/to/ASTRA/hooks/astra.js decide 'fix a crash'
+node /path/to/ASTRA/hooks/astra.js verify -- node --test
+node /path/to/ASTRA/hooks/astra.js stats
+node /path/to/ASTRA/hooks/astra.js dashboard > /tmp/astra-pulse.html
+```
+
+Run verify only on a clean, committed checkout and with an explicitly approved executable/test command. It checks the current commit for whitespace errors, runs the executable with no shell, and verifies that HEAD and working-tree status remain unchanged. It records observed exit status, not proof that the tests are sufficient. Use `verify --lesson /absolute/path/lesson.json -- node --test` to add an evidence-backed lesson. A failed check is recorded without adding a successful lesson. On Windows choose a native executable (e.g. node.exe), not a shell script. The static dashboard is per-repository and contains no raw prompts or transcripts; it reports context characters, not actual token or cost savings. Use `purge --confirm` to remove current checkout lessons and analytics logically. Native host compatibility still needs real-host validation. Do not install alongside Ponytail until the remaining skill/command identifiers have been migrated.

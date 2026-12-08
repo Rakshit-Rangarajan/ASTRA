@@ -1,6 +1,6 @@
 {
   "name": "@rakshit-rangarajan/astra",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Adaptive Software Task Reasoning & Augmentation",
   "engines": {
@@ -8,9 +8,9 @@
   },
   "license": "MIT",
   "bin": {
-    "astra": "./hooks/ponytail-memory.js"
+    "astra": "./hooks/astra.js"
   },
   "scripts": {
-    "test": "node --test tests/memory.test.js tests/map.test.js tests/activation-map.test.js tests/hook-stdin-utf8.test.js"
+    "test": "node --test tests/memory.test.js tests/map.test.js tests/activation-map.test.js tests/hook-stdin-utf8.test.js tests/astra.test.js"
   }
 }

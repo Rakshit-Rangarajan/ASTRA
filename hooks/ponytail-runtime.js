@@ -4,7 +4,7 @@ const os = require('os');
 const { createHash } = require('crypto');
 const { getClaudeDir, getQoderDir } = require('./ponytail-config');
 
-const STATE_FILE = '.ponytail-active';
+const STATE_FILE = '.astra-active';
 
 // ponytail: VS Code Copilot never sets COPILOT_PLUGIN_DATA — it only injects
 // CLAUDE_PLUGIN_ROOT, pointed at an install path under .vscode/agent-plugins/
@@ -52,7 +52,7 @@ const projectDir = (process.env.CLAUDE_PROJECT_DIR || '').trim();
 // Replacing separators with '_' aliases e.g. /work/a/b and /work/a_b (#662).
 // Do not read old sanitized keys: they cannot be assigned to one project safely.
 const projectStatePath = projectDir
-  ? path.join(stateDir, 'ponytail-modes',
+  ? path.join(stateDir, 'astra-modes',
     createHash('sha256').update(path.normalize(projectDir)).digest('hex'))
   : null;
 
