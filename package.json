@@ -1,17 +1,17 @@
 {
   "name": "@rakshit-rangarajan/astra",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "description": "Adaptive Software Task Reasoning & Augmentation",
   "engines": {
     "node": ">=22.13.0"
   },
-  "license": "MIT",
+  "license": "MIT AND Apache-2.0",
   "bin": {
     "astra": "./hooks/astra.js"
   },
   "scripts": {
-    "test": "node --test tests/memory.test.js tests/map.test.js tests/activation-map.test.js tests/hook-stdin-utf8.test.js tests/astra.test.js tests/vector-store.test.js tests/claude-plugin.test.js tests/branding.test.js",
+    "test": "node --test tests/memory.test.js tests/map.test.js tests/activation-map.test.js tests/hook-stdin-utf8.test.js tests/astra.test.js tests/vector-store.test.js tests/claude-plugin.test.js tests/branding.test.js tests/egm.test.js",
     "doctor": "node hooks/astra.js doctor"
   },
   "files": [
@@ -22,6 +22,8 @@
     "README.md",
     "LICENSE",
     ".claude-plugin/",
-    ".codex-plugin/"
+    ".codex-plugin/",
+    "agents/",
+    "third-party/"
   ]
 }
