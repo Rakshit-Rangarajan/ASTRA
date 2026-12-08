@@ -9,7 +9,7 @@
             "type": "command",
             "command": "node",
             "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/ponytail-activate.js"
+              "${CLAUDE_PLUGIN_ROOT}/hooks/astra-activate.js"
             ],
             "timeout": 15,
             "statusMessage": "Initializing ASTRA engineering memory..."
@@ -24,7 +24,7 @@
             "type": "command",
             "command": "node",
             "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/ponytail-subagent.js"
+              "${CLAUDE_PLUGIN_ROOT}/hooks/astra-subagent.js"
             ],
             "timeout": 15,
             "statusMessage": "Loading ASTRA engineering rules..."
@@ -39,7 +39,7 @@
             "type": "command",
             "command": "node",
             "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/ponytail-mode-tracker.js"
+              "${CLAUDE_PLUGIN_ROOT}/hooks/astra-mode-tracker.js"
             ],
             "timeout": 15,
             "statusMessage": "Tracking ASTRA mode..."
@@ -48,7 +48,7 @@
             "type": "command",
             "command": "node",
             "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/ponytail-memory-hook.js"
+              "${CLAUDE_PLUGIN_ROOT}/hooks/astra-memory-hook.js"
             ],
             "timeout": 15,
             "statusMessage": "Retrieving ASTRA engineering memory..."

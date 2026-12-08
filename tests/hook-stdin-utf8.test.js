@@ -6,10 +6,10 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 function fixture(t) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ponytail-hook-utf8-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'astra-hook-utf8-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  const env = { ...process.env, CLAUDE_CONFIG_DIR: dir, PONYTAIL_DEFAULT_MODE: 'lite', PONYTAIL_MAP: '0', ASTRA_MEMORY: '0' };
-  for (const key of ['CLAUDE_PROJECT_DIR', 'CLAUDE_PLUGIN_ROOT', 'PLUGIN_DATA', 'COPILOT_PLUGIN_DATA', 'QODER_SESSION_ID', 'CURSOR_VERSION', 'CURSOR_PROJECT_DIR', 'CODEBUDDY_PLUGIN_ROOT', 'CODEBUDDY_CONFIG_DIR', 'PONYTAIL_SUBAGENT_MATCHER']) delete env[key];
+  const env = { ...process.env, CLAUDE_CONFIG_DIR: dir, ASTRA_DEFAULT_MODE: 'lite', ASTRA_MAP: '0', ASTRA_MEMORY: '0' };
+  for (const key of ['CLAUDE_PROJECT_DIR', 'CLAUDE_PLUGIN_ROOT', 'PLUGIN_DATA', 'COPILOT_PLUGIN_DATA', 'QODER_SESSION_ID', 'CURSOR_VERSION', 'CURSOR_PROJECT_DIR', 'CODEBUDDY_PLUGIN_ROOT', 'CODEBUDDY_CONFIG_DIR', 'ASTRA_SUBAGENT_MATCHER']) delete env[key];
   return { dir, env, flag: path.join(dir, '.astra-active') };
 }
 
@@ -32,7 +32,7 @@ function run(script, payload, env, bom = false) {
 test('compaction keeps its live level when the BOM is split between stdin chunks', t => {
   const { env, flag } = fixture(t);
   fs.writeFileSync(flag, 'ultra');
-  const stdout = run('ponytail-activate.js', { source: 'compact' }, env, true);
+  const stdout = run('astra-activate.js', { source: 'compact' }, env, true);
   assert.equal(fs.readFileSync(flag, 'utf8'), 'ultra');
   assert.match(stdout, /level: ultra/i);
 });
@@ -40,7 +40,7 @@ test('compaction keeps its live level when the BOM is split between stdin chunks
 test('mode commands still parse a BOM split between stdin chunks', t => {
   const { env, flag } = fixture(t);
   fs.writeFileSync(flag, 'full');
-  const stdout = run('ponytail-mode-tracker.js', { prompt: '/ponytail ultra' }, env, true);
+  const stdout = run('astra-mode-tracker.js', { prompt: '/astra:mode ultra' }, env, true);
   assert.equal(fs.readFileSync(flag, 'utf8'), 'ultra');
   assert.match(stdout, /level: ultra/i);
 });
@@ -49,8 +49,8 @@ for (const [agentType, matches] of [['révision-🧪', true], ['different-agent'
   test(`subagent matching keeps split UTF-8 intact: ${agentType}`, t => {
     const { env, flag } = fixture(t);
     fs.writeFileSync(flag, 'ultra');
-    env.PONYTAIL_SUBAGENT_MATCHER = '^révision-🧪$';
-    const stdout = run('ponytail-subagent.js', { agent_type: agentType }, env);
+    env.ASTRA_SUBAGENT_MATCHER = '^révision-🧪$';
+    const stdout = run('astra-subagent.js', { agent_type: agentType }, env);
     if (matches) {
       const output = JSON.parse(stdout);
       assert.match(output.hookSpecificOutput.additionalContext, /level: ultra/i);
