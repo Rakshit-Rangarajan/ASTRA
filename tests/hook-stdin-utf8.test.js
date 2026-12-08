@@ -8,7 +8,7 @@ const { spawnSync } = require('node:child_process');
 function fixture(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ponytail-hook-utf8-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  const env = { ...process.env, CLAUDE_CONFIG_DIR: dir, PONYTAIL_DEFAULT_MODE: 'lite', PONYTAIL_MAP: '0' };
+  const env = { ...process.env, CLAUDE_CONFIG_DIR: dir, PONYTAIL_DEFAULT_MODE: 'lite', PONYTAIL_MAP: '0', ASTRA_MEMORY: '0' };
   for (const key of ['CLAUDE_PROJECT_DIR', 'CLAUDE_PLUGIN_ROOT', 'PLUGIN_DATA', 'COPILOT_PLUGIN_DATA', 'QODER_SESSION_ID', 'CURSOR_VERSION', 'CURSOR_PROJECT_DIR', 'CODEBUDDY_PLUGIN_ROOT', 'CODEBUDDY_CONFIG_DIR', 'PONYTAIL_SUBAGENT_MATCHER']) delete env[key];
   return { dir, env, flag: path.join(dir, '.astra-active') };
 }

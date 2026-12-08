@@ -43,6 +43,7 @@ for (const scenario of ['blocked', 'failed', 'oversized', 'successful', 'disable
         COPILOT_PLUGIN_DATA: '',
         XDG_CONFIG_HOME: path.join(temp, 'config'),
         PONYTAIL_DEFAULT_MODE: 'full',
+        ASTRA_MEMORY: '0',
         PONYTAIL_MAP: scenario === 'disabled' ? '0' : '1',
       },
     });

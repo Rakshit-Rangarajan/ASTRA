@@ -2,7 +2,7 @@
 name: astra-workflow
 description: Retrieve repository engineering lessons and record verified local test outcomes with ASTRA.
 ---
-Use only if ASTRA_MEMORY=1 and the ASTRA executable is installed or its path is known. Do not invent an installation path.
+ASTRA memory is enabled by default after installation. Respect ASTRA_MEMORY=0 and use this workflow only when the executable is installed or its path is known. Do not invent an installation path.
 
 Before editing, run astra recall with a concise non-secret task query. Confirm relevant historical lessons against the current repository. Use astra decide for a workflow recommendation, not an authorization decision.
 

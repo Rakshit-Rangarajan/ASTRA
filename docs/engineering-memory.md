@@ -2,7 +2,7 @@
 
 Local-first, opt-in memory for engineering lessons. Requires Node.js 22 with node:sqlite support. The default is off. No external API, cloud database, or raw transcript collection.
 
-Set ASTRA_MEMORY=1 in the environment from which the agent starts. Optionally set ASTRA_EMBED_MODEL to a locally installed Ollama embedding model (for example nomic-embed-text). Ollama must listen on 127.0.0.1:11434. Without it, the SQLite database uses deterministic hashed lexical vectors and word overlap, not semantic embeddings. With it, matching embeddings from the same model contribute to ranking. No cloud fallback. If Ollama is unavailable, retrieval and capture still work lexically.
+Memory is enabled by default in Git workspaces after installing the plugin. Set ASTRA_MEMORY=0 to disable memory and prevent database creation or retrieval. Optionally set ASTRA_EMBED_MODEL to a locally installed Ollama embedding model (for example nomic-embed-text). Ollama must listen on 127.0.0.1:11434. Without it, the SQLite database uses deterministic hashed lexical vectors and word overlap, not semantic embeddings. With it, matching embeddings from the same model contribute to ranking. No cloud fallback. If Ollama is unavailable, retrieval and capture still work lexically.
 
 The shared Claude Code/Codex prompt hook retrieves up to four lessons from the current Git checkout, capped to roughly 2,400 characters of memory context. It adds a conservative decision recommendation and asks the agent to capture verified reusable lessons when appropriate. Actual capture depends on agent tool access and compliance; it is not guaranteed. Other hosts can call the CLI directly; native integrations are not yet implemented.
 
@@ -31,3 +31,7 @@ Next: trusted cross-checkout identities, commit-aware invalidation, automatic ev
 ## Verified capture and analytics
 
 Use `astra verify [--lesson FILE] -- EXEC ARG...` to run an explicitly authorized local check on a clean committed checkout. ASTRA checks whitespace, test exit status and unchanged HEAD and working-tree status. No shell, no automatic arbitrary commands, no raw output persisted. Failed checks are recorded as failures, not successful lessons. `astra stats` outputs repository-local analytics; `astra dashboard` emits static escaped HTML. `astra purge --confirm` removes lessons and analytics logically. The supplied test's adequacy and any explanatory root cause remain unverified. Legacy environment variables are supported for migration.
+
+## Embedded storage in v0.3.0
+
+No separate database service, SQLite CLI, native SQLite extension, or Ollama installation is required for default retrieval. Node.js 22.13+ supplies SQLite. ASTRA ships the schema and cosine/keyword ranking code and creates the per-user database at first use. `astra doctor` checks embedded SQLite and vector ranking in memory without creating a persistent database. `astra init` creates the database for the current Git workspace. Default 256-dimensional vectors are lexical hashes, not neural semantic embeddings. Optional local Ollama embeddings add semantic similarity. Exact search scans all lessons for the current repository, so older records remain searchable; an approximate-nearest-neighbor index may be needed for very large histories. The database is not a bundled pre-populated knowledge base.
