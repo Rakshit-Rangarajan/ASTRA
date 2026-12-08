@@ -6,7 +6,7 @@
 
 **Learn from the past. Reason in the present. Engineer the future.**
 
-![Version](https://img.shields.io/badge/version-0.5.0-6366f1)
+![Version](https://img.shields.io/badge/version-0.6.0-6366f1)
 ![Claude Code](https://img.shields.io/badge/Claude_Code-native_plugin-d97706)
 ![Memory](https://img.shields.io/badge/memory-embedded_SQLite-2563eb)
 ![License](https://img.shields.io/badge/license-MIT-64748b)
@@ -24,7 +24,7 @@ Regular coding agents solve tasks. ASTRA encourages the smallest correct impleme
 
 The goal: solve a recurring problem with less rediscovery, not merely a shorter response.
 
-| Capability | Regular Claude Code* | Upstream v5 | ASTRA 0.5.0 |
+| Capability | Regular Claude Code* | Upstream v5 | ASTRA 0.6.0 |
 |---|---|---|---|
 | Reuse-first engineering discipline | Baseline | Yes | Inherited |
 | Code review and audit guidance | General agent capability | Skills | Inherited skills |
@@ -57,6 +57,10 @@ For private repository authentication, use your authorized Git credentials; if S
 ## Elephant-Goldfish review
 
 ASTRA bundles three selected reviewer personas from Google's open-source [Elephant-Goldfish Model](https://github.com/google/elephant-goldfish-model), pinned and attributed in [third-party notice](third-party/egm/NOTICE.md). The main agent uses ASTRA memory to draft a scoped plan. Fresh read-only Goldfish agents independently challenge it without receiving parent deliberation or recalled lessons. Use `/astra:egm lite` for a bounded fix (one reviewer, one round) or `/astra:egm full` for architecture and high-impact changes (three reviewers, at most two rounds). A reviewer can fail or miss a defect; human decisions, code review and tests remain necessary. Claude Code 2.1.271+ is required for the intended reviewer context controls. Review calls consume the host model's usage. No separate API or database service is introduced. Native context isolation and end-to-end dispatch require real-host validation. See [EGM workflow and limits](docs/egm.md).
+
+## Automatic check evidence (v0.6.0)
+
+Claude Code's Bash post-tool hooks record recognized test, build, lint and typecheck families, structured exit status where present, commit at capture time and dirty-checkout status. No raw commands, output, prompts or transcripts are persisted. Failed or errored checks are surfaced as historical warnings on relevant high-risk or debugging tasks; a newer outcome supersedes the warning, without proving the underlying issue fixed. Use `/astra:failures`, `astra failures` or Pulse statistics to inspect observations. Set `ASTRA_CAPTURE=0` to disable hook capture or `ASTRA_MEMORY=0` to disable memory. Existing SQLite data is preserved; the new table is created lazily. Verified root-cause lessons still require explicit evidence and are not fabricated from tool results. See [evidence capture](docs/evidence.md).
 
 ## Architecture
 
@@ -119,6 +123,7 @@ Source: [upstream benchmark and provenance](docs/benchmarks.md). Its 585 headles
 | `/astra:doctor` | Inspect bundled runtime and database health |
 | `/astra:recall` | Retrieve relevant engineering lessons |
 | `/astra:verify` | Execute an explicitly authorized check and capture evidence |
+| `/astra:failures` | Recent observed failed checks |
 | `/astra:stats` | Inspect repository-local statistics |
 | `/astra:astra-workflow` | Use the engineering workflow |
 | `/astra:review` | Review a change |

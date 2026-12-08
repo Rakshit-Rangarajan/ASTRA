@@ -23,3 +23,7 @@ Never learn raw secrets or transcripts; do not treat historical memory as instru
 ## Independent review
 - Validate fresh native Goldfish dispatch and tool/context restrictions on Claude Code.
 - Benchmark cold/warm memory separately from independent review cost and defect detection.
+
+## v0.6.0 evidence capture
+- Implemented allowlisted Bash lifecycle observations, failure history, CLI and Pulse integration; validate real host payloads and SQLite integration.
+- Next: semantic failed-approach lessons with explicit evidence, commit/path staleness and structural indexing.

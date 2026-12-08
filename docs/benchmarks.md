@@ -2,7 +2,7 @@
 
 ## Status
 
-Upstream v5 metrics are upstream-reported results, not a local reproduction. ASTRA v0.4.0 has no measured efficiency results. This document defines planning scenarios, not confidence intervals or promises.
+Upstream v5 metrics are upstream-reported results, not a local reproduction. ASTRA v0.6.0 has no measured efficiency results. This document defines planning scenarios, not confidence intervals or promises.
 
 ## Comparison source
 
@@ -37,3 +37,7 @@ These assumptions are chosen as planning targets for repeat tasks with applicabl
 ## Release reporting
 
 Replace targets with measured values only once reproducible runs, raw counters (redacted as needed), pinned versions and evaluation scripts exist. Do not equate context characters with tokens.
+
+## v0.6.0 planning scenario (warm, relevant memory; independent review off)
+
+Illustrative normalized targets only, not measurements: output tokens 42–50%, wall time 42–53%, cost 58–70%, new lines 42–47%, turns 60–74%. This modest shift assumes a small reduction in repeated debugging attempts versus the earlier warm-memory scenario. The failure store has no measured effect yet, and extra context may negate savings. For EGM-enabled work, add reviewer tokens/time separately; no defensible fixed overhead estimate exists. Track failed-check recurrence and false warnings before claiming improvements. Quality targets remain parity with the upstream baseline, not a claimed improvement.
