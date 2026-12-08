@@ -2,7 +2,7 @@
 
 ## Status
 
-Ponytail 5 metrics are upstream-reported results, not a local reproduction. ASTRA v0.3.1 has no measured efficiency results. This document defines planning scenarios, not confidence intervals or promises.
+Upstream v5 metrics are upstream-reported results, not a local reproduction. ASTRA v0.4.0 has no measured efficiency results. This document defines planning scenarios, not confidence intervals or promises.
 
 ## Comparison source
 
@@ -10,9 +10,9 @@ Ponytail 5 metrics are upstream-reported results, not a local reproduction. ASTR
 
 ## Projection assumptions
 
-Apply illustrative incremental reductions to Ponytail's normalized resource ratios:
+Apply illustrative incremental reductions to the upstream baseline's normalized resource ratios:
 
-| Metric | Ponytail ratio | Assumed additional reduction | ASTRA ratio (rounded) |
+| Metric | Upstream ratio | Assumed additional reduction | ASTRA ratio (rounded) |
 |---|---:|---:|---:|
 | Output tokens | 55% | 10–20% | 44–50% |
 | Wall time | 59% | 10–25% | 44–53% |
@@ -20,11 +20,11 @@ Apply illustrative incremental reductions to Ponytail's normalized resource rati
 | New lines of code | 47% | 0–10% | 42–47% |
 | Agent turns | 78% | 5–20% | 62–74% |
 
-These assumptions are chosen as planning targets for repeat tasks with applicable verified lessons. They are not fitted from data. A cold start, incorrect retrieval, or additional verification could make ASTRA more expensive or slower than Ponytail. Actual cost depends on input, cache and output pricing; no total-token reduction is inferred from output tokens. Quality targets are parity or better than Ponytail, not projected improvements.
+These assumptions are chosen as planning targets for repeat tasks with applicable verified lessons. They are not fitted from data. A cold start, incorrect retrieval, or additional verification could make ASTRA more expensive or slower than the upstream baseline. Actual cost depends on input, cache and output pricing; no total-token reduction is inferred from output tokens. Quality targets are parity or better than the upstream baseline, not projected improvements.
 
 ## Proposed experimental design
 
-- Three arms: regular Claude Code, Ponytail 5, ASTRA. Pin model, effort, client version, permission policy and repository snapshot.
+- Three arms: regular Claude Code, upstream v5, ASTRA. Pin model, effort, client version, permission policy and repository snapshot.
 - Reproduce baseline on the same workloads; add longitudinal sequences of distinct but related fixes across sessions.
 - Test ASTRA cold vs warm using controlled snapshots of verified lessons. Avoid seeding held-out answers or sharing data between arms. Separate same-repository repeat tasks and unrelated tasks.
 - Keep tool permissions identical in the new experiment; enable authorized tests in all arms. Do not directly compare shell-enabled measurements to the old shell-disabled study.
