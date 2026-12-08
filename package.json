@@ -1,0 +1,16 @@
+{
+  "name": "@rakshit-rangarajan/astra",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Adaptive Software Task Reasoning & Augmentation",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "license": "MIT",
+  "bin": {
+    "astra": "./hooks/ponytail-memory.js"
+  },
+  "scripts": {
+    "test": "node --test tests/memory.test.js"
+  }
+}
