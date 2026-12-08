@@ -3,7 +3,7 @@
 const fs=require('node:fs');
 const path=require('node:path');
 const {execFileSync,spawnSync}=require('node:child_process');
-const memory=require('./ponytail-memory');
+const memory=require('./astra-memory');
 function git(cwd,args){
   return execFileSync('git',args,{cwd,encoding:'utf8',timeout:5000,maxBuffer:1024*1024,stdio:['ignore','pipe','pipe']}).trim();
 }

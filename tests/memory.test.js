@@ -3,9 +3,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const m = require('../hooks/ponytail-memory');
+const m = require('../hooks/astra-memory');
 test('local memory: dedupe, repository isolation, retrieval, provenance, purge',async()=>{
-  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'ponytail-memory-'));
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'astra-memory-'));
   const db=m.openStore(path.join(dir,'memory.sqlite'));
   const repo={id:'a',commit:'abc'}, other={id:'b',commit:'def'};
   const note={issue:'SQLite database locked',rootCause:'parallel SQLite writes',change:'serialize writes',evidence:'concurrency test passed',lesson:'SQLite database locked: serialize writes',paths:['db.js'],verified:true};
@@ -26,20 +26,20 @@ test('local memory: dedupe, repository isolation, retrieval, provenance, purge',
   } finally {db.close();fs.rmSync(dir,{recursive:true,force:true});}
 });
 test('semantic embeddings are model-scoped and optional',async()=>{
-  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'ponytail-semantic-'));
-  const old=process.env.PONYTAIL_MEMORY_EMBED_MODEL;
-  process.env.PONYTAIL_MEMORY_EMBED_MODEL='test-model';
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'astra-semantic-'));
+  const old=process.env.ASTRA_EMBED_MODEL;
+  process.env.ASTRA_EMBED_MODEL='test-model';
   const db=m.openStore(path.join(dir,'m.sqlite'));
   const repo={id:'a',commit:'abc'};
   const note={issue:'database contention',rootCause:'parallel writes',change:'serialize writes',evidence:'test passed',lesson:'avoid concurrent updates',verified:true};
   try {
     await m.learn(db,repo,note,async()=>[1,0]);
     assert.equal((await m.recall(db,repo,'unrelated phrase',async()=>[1,0])).length,1);
-    process.env.PONYTAIL_MEMORY_EMBED_MODEL='different';
+    process.env.ASTRA_EMBED_MODEL='different';
     const found=await m.recall(db,repo,'unrelated phrase',async()=>{throw Error('wrong model queried');});
     assert.deepEqual(found,[]);
   } finally {
-    if(old===undefined)delete process.env.PONYTAIL_MEMORY_EMBED_MODEL;else process.env.PONYTAIL_MEMORY_EMBED_MODEL=old;
+    if(old===undefined)delete process.env.ASTRA_EMBED_MODEL;else process.env.ASTRA_EMBED_MODEL=old;
     db.close();fs.rmSync(dir,{recursive:true,force:true});
   }
 });

@@ -4,9 +4,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { execFileSync } = require('node:child_process');
-const { getConfigDir } = require('./ponytail-config');
+const { getConfigDir } = require('./astra-config');
 const hash = s => createHash('sha256').update(s).digest('hex');
-const enabled = () => !['0','off','false','no'].includes(String(process.env.ASTRA_MEMORY ?? process.env.PONYTAIL_MEMORY ?? '1').trim().toLowerCase());
+const enabled = () => !['0','off','false','no'].includes(String(process.env.ASTRA_MEMORY ?? '1').trim().toLowerCase());
 const store = require('./astra-vector-store');
 const git = (cwd, args) => {
   try { return execFileSync('git', args, {cwd, encoding:'utf8', timeout:1200, stdio:['ignore','pipe','ignore']}).trim(); }
@@ -19,7 +19,7 @@ function project(cwd = process.cwd()) {
   return { id: hash(fs.realpathSync(root)), commit: git(root, ['rev-parse','HEAD']) };
 }
 function databasePath() {
-  return process.env.ASTRA_MEMORY_DB || process.env.PONYTAIL_MEMORY_DB || path.join(getConfigDir(), 'memory.sqlite');
+  return process.env.ASTRA_MEMORY_DB || path.join(getConfigDir(), 'memory.sqlite');
 }
 function openStore(filename = databasePath()) {
   return store.open(filename);
@@ -46,7 +46,7 @@ function cleanLesson(input) {
   out.paths = paths;
   return out;
 }
-async function embed(s, model = (process.env.ASTRA_EMBED_MODEL || process.env.PONYTAIL_MEMORY_EMBED_MODEL)) {
+async function embed(s, model = process.env.ASTRA_EMBED_MODEL) {
   if (!model || secret.test(s)) return null;
   try {
     // Intentionally loopback-only; no cloud fallback or paid API.
@@ -60,7 +60,7 @@ async function learn(db, repo, input, embedding = embed) {
   const body = cleanLesson(input);
   const text = Object.values(body).flat().join('\n');
   const id = hash(repo.id+'\n'+JSON.stringify(body));
-  const model = (process.env.ASTRA_EMBED_MODEL || process.env.PONYTAIL_MEMORY_EMBED_MODEL) || '';
+  const model = process.env.ASTRA_EMBED_MODEL || '';
   const v = model ? await embedding(text,model) : null;
   db.prepare('INSERT INTO lessons VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET commit_sha=excluded.commit_sha, model=COALESCE(excluded.model,lessons.model), embedding=COALESCE(excluded.embedding,lessons.embedding), created=excluded.created')
     .run(id, repo.id, repo.commit, JSON.stringify(body), JSON.stringify(lexical(text)), v ? model : null, v ? JSON.stringify(v) : null, Date.now());
@@ -69,7 +69,7 @@ async function learn(db, repo, input, embedding = embed) {
 async function recall(db, repo, query, embedding = embed) {
   if (typeof query!=='string'||!query.trim()||secret.test(query)) return [];
   const q = query.slice(0,2000);
-  const model = (process.env.ASTRA_EMBED_MODEL || process.env.PONYTAIL_MEMORY_EMBED_MODEL) || '';
+  const model = process.env.ASTRA_EMBED_MODEL || '';
   const exists = db.prepare('SELECT 1 FROM lessons WHERE repo=? LIMIT 1').get(repo.id);
   if (!exists) return [];
   const hasModel = model && db.prepare('SELECT 1 FROM lessons WHERE repo=? AND model=? AND embedding IS NOT NULL LIMIT 1').get(repo.id,model);

@@ -1,13 +1,13 @@
 ---
-name: ponytail-debt
+name: debt
 description: >
-  List every `shortcut:` comment (and older `ponytail:` ones) as a debt ledger. One-shot report,
-  changes nothing. Use for "ponytail debt", "what did ponytail defer", "list the
-  shortcuts", /ponytail-debt.
+  List every `shortcut:` comment (and older `astra:` ones) as a debt ledger. One-shot report,
+  changes nothing. Use for "astra debt", "what did astra defer", "list the
+  shortcuts", /astra:debt.
 ---
 
-Every deliberate ponytail shortcut is marked with a `shortcut:` comment naming
-its ceiling and upgrade path (older code may say `ponytail:`). This collects them into one ledger so a deferral
+Every deliberate astra shortcut is marked with a `shortcut:` comment naming
+its ceiling and upgrade path (older code may say `astra:`). This collects them into one ledger so a deferral
 can't quietly become permanent.
 
 ## Scan
@@ -15,9 +15,9 @@ can't quietly become permanent.
 Grep the repo for comment markers, skipping `.git` and everything the
 `.gitignore` files ignore (dependencies, build output, caches, in any stack):
 
-`git grep --no-index --exclude-standard -nE '(#|//|/[*]) ?(shortcut|ponytail):'`  (add other comment prefixes if your stack uses them)
+`git grep --no-index --exclude-standard -nE '(#|//|/[*]) ?(shortcut|astra):'`  (add other comment prefixes if your stack uses them)
 
-If the user names their own marker word (`/ponytail-debt TODO`), grep for that word instead.
+If the user names their own marker word (`/astra:debt TODO`), grep for that word instead.
 
 Each hit is one ledger row. The comment prefix keeps prose that merely mentions
 the convention out of the ledger. Skip hits that are not a deferral, like a note
@@ -41,4 +41,4 @@ End with `<N> markers, <M> with no trigger.` Nothing found: `No shortcut debt. C
 ## Boundaries
 
 Reads and reports only, changes nothing. To persist it, ask and it writes the
-ledger to a file (e.g. `PONYTAIL-DEBT.md`). One-shot.
+ledger to a file (e.g. `ASTRA-DEBT.md`). One-shot.

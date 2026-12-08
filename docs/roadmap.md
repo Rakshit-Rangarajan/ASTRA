@@ -2,7 +2,7 @@
 
 ## P1 — Foundation
 - Validate imported memory, retrieval, decision routing, and hooks locally.
-- Rebrand remaining legacy command and skill identifiers; isolate session modes.
+- Isolate simultaneous sessions within the same repository.
 - Add automated, evidence-backed learning from tests and commits.
 - Establish repeatable quality, retrieval precision and token benchmarks.
 
