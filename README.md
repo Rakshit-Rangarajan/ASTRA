@@ -82,6 +82,10 @@ flowchart TD
 | Pulse | Retrieval and verification activity statistics |
 | Connect | Claude Code native plugin hooks and skills; Codex source retained |
 
+### Upgrading from v0.3.x
+
+Refresh the marketplace and update the plugin in Claude Code, then reload. Commands now use the ASTRA namespace only; use `/astra:mode`, `/astra:review`, `/astra:audit` and `/astra:help`. Replace obsolete environment variables with `ASTRA_MEMORY`, `ASTRA_MEMORY_DB`, `ASTRA_EMBED_MODEL`, `ASTRA_DEFAULT_MODE` and `ASTRA_MAP`. The ASTRA database path and schema are unchanged; do not delete or reinitialize existing knowledge. Statusline setup is optional (`ASTRA_STATUSLINE=1`).
+
 Memory initializes automatically in active Git workspaces. It lives outside the plugin directory and survives normal upgrades. Set `ASTRA_MEMORY=0` to disable memory, `ASTRA_MEMORY_DB` to override the local path, or `ASTRA_EMBED_MODEL` to opt into a local Ollama embedding model.
 
 ## Performance

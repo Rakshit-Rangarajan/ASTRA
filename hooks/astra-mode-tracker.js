@@ -55,7 +55,7 @@ function finish() {
       let mode = null;
       let isReportOnly = false;
 
-      // /astra-review is a one-shot skill, not a session level (#736).
+      // /astra:review is a one-shot skill, not a session level (#736).
       // Matching it here used to setMode('review'), which latched
       // INDEPENDENT_MODES for the rest of the session.
       if (cmd === '/astra') {
@@ -120,7 +120,7 @@ function finish() {
           writeHookOutput(
             'UserPromptSubmit',
             mode,
-            (isCodex || isCursor) ? header + '\n\n' + getAstraInstructions(mode) : header,
+            header + '\n\n' + getAstraInstructions(mode),
           );
         }
       } else if (mode === 'off') {
