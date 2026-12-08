@@ -1,0 +1,13 @@
+{
+  "name": "astra",
+  "version": "0.1.0",
+  "description": "Local-first engineering intelligence",
+  "author": {
+    "name": "Rakshit Rangarajan"
+  },
+  "homepage": "https://github.com/Rakshit-Rangarajan/ASTRA",
+  "repository": "https://github.com/Rakshit-Rangarajan/ASTRA",
+  "license": "MIT",
+  "skills": "./skills/",
+  "hooks": "./hooks/claude-codex-hooks.json"
+}

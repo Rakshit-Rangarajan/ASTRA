@@ -11,6 +11,6 @@
     "astra": "./hooks/ponytail-memory.js"
   },
   "scripts": {
-    "test": "node --test tests/memory.test.js"
+    "test": "node --test tests/memory.test.js tests/map.test.js tests/activation-map.test.js tests/hook-stdin-utf8.test.js"
   }
 }

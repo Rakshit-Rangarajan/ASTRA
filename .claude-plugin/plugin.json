@@ -1,0 +1,11 @@
+{
+  "name": "astra",
+  "version": "0.1.0",
+  "description": "Adaptive Software Task Reasoning & Augmentation",
+  "author": {
+    "name": "Rakshit Rangarajan"
+  },
+  "hooks": [
+    "./hooks/claude-codex-hooks.json"
+  ]
+}

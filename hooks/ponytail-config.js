@@ -53,15 +53,15 @@ function isShellSafe(p) {
 
 function getConfigDir() {
   if (process.env.XDG_CONFIG_HOME) {
-    return path.join(process.env.XDG_CONFIG_HOME, 'ponytail');
+    return path.join(process.env.XDG_CONFIG_HOME, 'astra');
   }
   if (process.platform === 'win32') {
     return path.join(
       process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'),
-      'ponytail'
+      'astra'
     );
   }
-  return path.join(os.homedir(), '.config', 'ponytail');
+  return path.join(os.homedir(), '.config', 'astra');
 }
 
 function getConfigPath() {
