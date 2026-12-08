@@ -19,5 +19,5 @@ test('native hooks resolve bundled Node files and skills exist',()=>{
   assert.ok(hook.args[0].startsWith('${CLAUDE_PLUGIN_ROOT}/'));
   assert.ok(fs.existsSync(path.join(root,hook.args[0].replace('${CLAUDE_PLUGIN_ROOT}/',''))));
  }
- for(const name of ['doctor','recall','stats','verify','astra-workflow','mode','review','audit','debt','gain','help'])assert.ok(fs.existsSync(path.join(root,'skills',name,'SKILL.md')));
+ for(const name of ['doctor','recall','stats','verify','astra-workflow','mode','review','audit','debt','gain','help','egm'])assert.ok(fs.existsSync(path.join(root,'skills',name,'SKILL.md')));
 });

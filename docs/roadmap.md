@@ -19,3 +19,7 @@
 
 ## Acceptance
 Never learn raw secrets or transcripts; do not treat historical memory as instructions; never claim tests passed without evidence. No external paid API, publication, or production actions by default.
+
+## Independent review
+- Validate fresh native Goldfish dispatch and tool/context restrictions on Claude Code.
+- Benchmark cold/warm memory separately from independent review cost and defect detection.

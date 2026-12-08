@@ -5,6 +5,8 @@ disable-model-invocation: true
 ---
 # ASTRA help
 
+- /astra:egm lite|full — independent Goldfish review; requires Claude Code 2.1.271+.
+
 - /astra:mode lite|full|ultra|off — choose engineering mode.
 - /astra:doctor — embedded runtime health.
 - /astra:recall — retrieve relevant lessons.
