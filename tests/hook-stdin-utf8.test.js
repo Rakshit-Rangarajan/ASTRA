@@ -57,3 +57,11 @@ for (const [agentType, matches] of [['révision-🧪', true], ['different-agent'
     } else assert.equal(stdout, '');
   });
 }
+
+test('fresh Goldfish agent gets no ASTRA rules even if matcher allows all',t=>{
+ const {env,flag}=fixture(t);fs.writeFileSync(flag,'full');env.ASTRA_SUBAGENT_MATCHER='.*';
+ assert.equal(run('astra-subagent.js',{agent_type:'astra:goldfish-design'},env,true),'');
+ assert.equal(run('astra-subagent.js',{agent_type:'egm:egm-design'},env),'');
+ assert.equal(run('astra-subagent.js',{},env),'');
+ assert.match(run('astra-subagent.js',{agent_type:'general-purpose'},env),/ASTRA MODE ACTIVE/);
+});

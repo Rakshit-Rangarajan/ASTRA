@@ -35,3 +35,7 @@ Use `astra verify [--lesson FILE] -- EXEC ARG...` to run an explicitly authorize
 ## Embedded storage in v0.3.0
 
 No separate database service, SQLite CLI, native SQLite extension, or Ollama installation is required for default retrieval. Node.js 22.13+ supplies SQLite. ASTRA ships the schema and cosine/keyword ranking code and creates the per-user database at first use. `astra doctor` checks embedded SQLite and vector ranking in memory without creating a persistent database. `astra init` creates the database for the current Git workspace. Default 256-dimensional vectors are lexical hashes, not neural semantic embeddings. Optional local Ollama embeddings add semantic similarity. Exact search scans all lessons for the current repository, so older records remain searchable; an approximate-nearest-neighbor index may be needed for very large histories. The database is not a bundled pre-populated knowledge base.
+
+## Automatic evidence observations
+
+v0.6.0 records recognized Bash test/build/lint/typecheck outcomes separately from verified lessons. See [evidence capture](evidence.md). No raw commands or tool output stored. ASTRA_CAPTURE=0 disables this lifecycle hook; ASTRA_MEMORY=0 disables memory. `astra purge --confirm` also deletes the current checkout's observations logically.
