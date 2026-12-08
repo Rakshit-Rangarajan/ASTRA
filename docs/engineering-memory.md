@@ -6,7 +6,7 @@ Memory is enabled by default in Git workspaces after installing the plugin. Set 
 
 The shared Claude Code/Codex prompt hook retrieves up to four lessons from the current Git checkout, capped to roughly 2,400 characters of memory context. It adds a conservative decision recommendation and asks the agent to capture verified reusable lessons when appropriate. Actual capture depends on agent tool access and compliance; it is not guaranteed. Other hosts can call the CLI directly; native integrations are not yet implemented.
 
-Run from the target repository, replacing /path/to/ponytail with the plugin installation path:
+Run from the target repository, replacing /path/to/ASTRA with the plugin installation path:
 
     node /path/to/ASTRA/hooks/astra.js recall "SQLite database locked"
     node /path/to/ASTRA/hooks/astra.js decide "fix production migration"
@@ -30,7 +30,7 @@ Next: trusted cross-checkout identities, commit-aware invalidation, automatic ev
 
 ## Verified capture and analytics
 
-Use `astra verify [--lesson FILE] -- EXEC ARG...` to run an explicitly authorized local check on a clean committed checkout. ASTRA checks whitespace, test exit status and unchanged HEAD and working-tree status. No shell, no automatic arbitrary commands, no raw output persisted. Failed checks are recorded as failures, not successful lessons. `astra stats` outputs repository-local analytics; `astra dashboard` emits static escaped HTML. `astra purge --confirm` removes lessons and analytics logically. The supplied test's adequacy and any explanatory root cause remain unverified. Legacy environment variables are supported for migration.
+Use `astra verify [--lesson FILE] -- EXEC ARG...` to run an explicitly authorized local check on a clean committed checkout. ASTRA checks whitespace, test exit status and unchanged HEAD and working-tree status. No shell, no automatic arbitrary commands, no raw output persisted. Failed checks are recorded as failures, not successful lessons. `astra stats` outputs repository-local analytics; `astra dashboard` emits static escaped HTML. `astra purge --confirm` removes lessons and analytics logically. The supplied test's adequacy and any explanatory root cause remain unverified. Use ASTRA_MEMORY, ASTRA_MEMORY_DB and ASTRA_EMBED_MODEL. Old environment variable names are no longer supported. Existing ASTRA database files remain in the same location.
 
 ## Embedded storage in v0.3.0
 

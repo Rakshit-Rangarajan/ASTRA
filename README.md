@@ -6,7 +6,7 @@
 
 **Learn from the past. Reason in the present. Engineer the future.**
 
-![Version](https://img.shields.io/badge/version-0.3.1-6366f1)
+![Version](https://img.shields.io/badge/version-0.4.0-6366f1)
 ![Claude Code](https://img.shields.io/badge/Claude_Code-native_plugin-d97706)
 ![Memory](https://img.shields.io/badge/memory-embedded_SQLite-2563eb)
 ![License](https://img.shields.io/badge/license-MIT-64748b)
@@ -20,11 +20,11 @@
 
 ## Engineering intelligence that compounds
 
-Regular coding agents solve tasks. Ponytail encourages the smallest correct implementation. ASTRA builds on those principles with persistent engineering memory, repository-aware retrieval, task routing and evidence capture.
+Regular coding agents solve tasks. ASTRA encourages the smallest correct implementation and extends reuse-first principles with persistent engineering memory, repository-aware retrieval, task routing and evidence capture.
 
 The goal: solve a recurring problem with less rediscovery, not merely a shorter response.
 
-| Capability | Regular Claude Code* | Ponytail 5 | ASTRA 0.3.1 |
+| Capability | Regular Claude Code* | Upstream v5 | ASTRA 0.4.0 |
 |---|---|---|---|
 | Reuse-first engineering discipline | Baseline | Yes | Inherited |
 | Code review and audit guidance | General agent capability | Skills | Inherited skills |
@@ -52,7 +52,7 @@ Reload or restart Claude Code. Run `/astra:doctor` in your project to verify the
 
 No database server, separate SQLite installation, npm linking, Ollama or additional paid API key required for default lexical retrieval. The optional local neural embedding model requires Ollama. Native host installation has not yet been end-to-end tested.
 
-For private repository authentication, use your authorized Git credentials; if SSH authentication is unavailable, add the marketplace using its HTTPS Git URL. For local development use `claude --plugin-dir /absolute/path/to/ASTRA`. Avoid installing alongside Ponytail until legacy skill identifiers are migrated.
+For private repository authentication, use your authorized Git credentials; if SSH authentication is unavailable, add the marketplace using its HTTPS Git URL. For local development use `claude --plugin-dir /absolute/path/to/ASTRA`. Disable overlapping engineering plugins if their instructions conflict.
 
 ## Architecture
 
@@ -88,7 +88,7 @@ Memory initializes automatically in active Git workspaces. It lives outside the 
 
 **Measured upstream results vs illustrative ASTRA targets.** Regular = 100% for resource metrics. ASTRA projections assume relevant, populated memory on recurring tasks, not a cold start or a measured result.
 
-| Metric | Regular | Ponytail 5 reported | ASTRA projected |
+| Metric | Regular | Upstream v5 reported | ASTRA projected |
 |---|---:|---:|---:|
 | Output tokens ↓ | 100% | 55% | 44–50% |
 | Development time ↓ | 100% | 59% | 44–53% |
@@ -99,7 +99,7 @@ Memory initializes automatically in active Git workspaces. It lives outside the 
 | Hidden correctness checks ↑ | 95.6% | 96.7% | Target ≥96.7% |
 | Injected bugs caught ↑ | 46% | 66% | Target ≥66% |
 
-Source: [Ponytail upstream benchmark, pinned snapshot](https://github.com/Rakshit-Rangarajan/ponytail/blob/ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10/benchmarks/results/2026-10-07-agentic.md). Its 585 headless runs used 39 tasks, three arms, five repetitions, disabled shell tools and disabled host auto-memory. ASTRA was not tested in that experiment.
+Source: [upstream benchmark and provenance](docs/benchmarks.md). Its 585 headless runs used 39 tasks, three arms, five repetitions, disabled shell tools and disabled host auto-memory. ASTRA was not tested in that experiment.
 
 **No verified ASTRA token or cost savings yet.** Cold or unrelated memory can add overhead; verification can increase time. Output tokens are not total tokens. See [benchmark assumptions and validation plan](docs/benchmarks.md).
 
@@ -112,8 +112,12 @@ Source: [Ponytail upstream benchmark, pinned snapshot](https://github.com/Rakshi
 | `/astra:verify` | Execute an explicitly authorized check and capture evidence |
 | `/astra:stats` | Inspect repository-local statistics |
 | `/astra:astra-workflow` | Use the engineering workflow |
-| `/astra:ponytail-review` | Review a change |
-| `/astra:ponytail-audit` | Audit a repository |
+| `/astra:review` | Review a change |
+| `/astra:audit` | Audit a repository |
+| `/astra:mode lite\|full\|ultra\|off` | Switch engineering mode |
+| `/astra:debt` | Identify technical debt |
+| `/astra:help` | List commands |
+| `/astra:gain` | Benchmark evidence and limitations |
 
 Optional standalone CLI (after cloning and running npm link):
 
@@ -145,7 +149,7 @@ Verification requires a clean committed checkout and an authorized executable. U
 
 See [roadmap](docs/roadmap.md) for automatic evidence capture, approved shared knowledge, semantic code intelligence, adaptive routing and performance benchmarking.
 
-**Attribution:** Derived from [Ponytail](https://github.com/DietrichGebert/ponytail) under MIT. Original copyright retained in [LICENSE](LICENSE).
+**Attribution:** MIT-licensed upstream work; original copyright retained in [LICENSE](LICENSE). Historical source and benchmark provenance are recorded in [docs/benchmarks.md](docs/benchmarks.md).
 
 <div align="center">
 
