@@ -1,0 +1,13 @@
+{
+  "name": "astra",
+  "owner": {
+    "name": "Rakshit Rangarajan"
+  },
+  "plugins": [
+    {
+      "name": "astra",
+      "source": "./",
+      "description": "Local-first engineering memory, retrieval, decision routing and quality verification"
+    }
+  ]
+}
