@@ -7,6 +7,7 @@ const runtime = require('./astra-runtime');
 const {isDeactivationCommand} = require('./astra-config');
 if (runtime.isCopilot || runtime.isQoder || runtime.isCursor || runtime.isCodeBuddy || !runtime.readMode() || runtime.readMode()==='off') process.exit(0);
 const workflow = require('./astra');
+const evidence = require('./astra-evidence');
 const {isGoldfish,reviewPlan}=require('./astra-egm');
 let input='', done=false;
 const timeout=setTimeout(()=>process.exit(0),6000);
@@ -22,7 +23,7 @@ async function finish() {
     const db=memory.openStore();
     let matches, context;
     const start=Date.now();
-    try {matches=await memory.recall(db,repo,prompt); context=memory.context(prompt,matches); workflow.event(db,repo,'recall','ok',Date.now()-start,matches.length,context.length);} finally {db.close();}
+    try {matches=await memory.recall(db,repo,prompt); context=memory.context(prompt,matches)+evidence.hint(db,repo,memory.decide(prompt,matches).route); workflow.event(db,repo,'recall','ok',Date.now()-start,matches.length,context.length);} finally {db.close();}
     const cli=JSON.stringify(path.join(__dirname,'astra.js'));
     const plan=reviewPlan(memory.decide(prompt,matches).route);
     const reviewHint=plan.mode==='none'?'': '\nASTRA review recommendation: '+plan.mode+'; use /astra:egm when authorized. Reviewers must receive only the review packet, never recalled lessons or parent deliberation. Additional agent calls consume host usage.';
