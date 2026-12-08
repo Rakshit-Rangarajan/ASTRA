@@ -1,59 +1,154 @@
-# ASTRA
+<div align="center">
 
-**Adaptive Software Task Reasoning & Augmentation**
+# A S T R A
 
-Learn from the past. Reason in the present. Engineer the future.
+### Adaptive Software Task Reasoning & Augmentation
 
-Local-first engineering intelligence for AI coding agents, derived from [Ponytail](https://github.com/DietrichGebert/ponytail) under MIT. Original copyright retained in [LICENSE](LICENSE).
+**Learn from the past. Reason in the present. Engineer the future.**
 
-## Install and start
+![Version](https://img.shields.io/badge/version-0.3.1-6366f1)
+![Claude Code](https://img.shields.io/badge/Claude_Code-native_plugin-d97706)
+![Memory](https://img.shields.io/badge/memory-embedded_SQLite-2563eb)
+![License](https://img.shields.io/badge/license-MIT-64748b)
+![Status](https://img.shields.io/badge/host_validation-pending-92400e)
 
-Prerequisites: Node.js 22.13+ and Git. No separate SQLite installation, database server, native extension, API key or Ollama required.
+[Install](#install-claude-code) · [Architecture](#architecture) · [Performance](#performance) · [Commands](#commands) · [Roadmap](docs/roadmap.md)
 
-### Claude Code — install once
+</div>
 
-Inside Claude Code, run these two commands separately:
+---
+
+## Engineering intelligence that compounds
+
+Regular coding agents solve tasks. Ponytail encourages the smallest correct implementation. ASTRA builds on those principles with persistent engineering memory, repository-aware retrieval, task routing and evidence capture.
+
+The goal: solve a recurring problem with less rediscovery, not merely a shorter response.
+
+| Capability | Regular Claude Code* | Ponytail 5 | ASTRA 0.3.1 |
+|---|---|---|---|
+| Reuse-first engineering discipline | Baseline | Yes | Inherited |
+| Code review and audit guidance | General agent capability | Skills | Inherited skills |
+| Structured, repository-scoped engineering lessons | Not enabled in benchmark | No ASTRA-style store | Embedded SQLite |
+| Vector retrieval from verified/attested lessons | Not enabled in benchmark | No ASTRA-style store | Lexical vectors; optional local neural embeddings |
+| Task-specific decision routing | Model reasoning | Rules and modes | Deterministic router |
+| Executable verification workflow | Agent tools | Agent tools and test guidance | Explicit CLI quality gate |
+| Analytics | Host tooling | Band and board | Local activity report and static HTML |
+| Autonomous lesson capture | Not tested | Not tested | Not yet implemented; verification invocation required |
+
+*Regular refers to the upstream no-skill benchmark, with host auto-memory disabled. This is not a claim that Claude Code lacks native memory or testing capabilities.
+
+## Install Claude Code
+
+**Requirements:** current Claude Code, Node.js 22.13+ and Git; authenticated read access to this private repository.
+
+Run separately inside Claude Code:
 
 ```text
 /plugin marketplace add Rakshit-Rangarajan/ASTRA
 /plugin install astra@astra
 ```
 
-The repository is private; your Git credentials must have read access. If GitHub SSH authentication is unavailable, add the marketplace using its HTTPS Git URL instead. Follow Claude Code's trust prompts. Restart the session or use `/reload-plugins` if available. No npm link, database installation or configuration file is needed for plugin use.
+Reload or restart Claude Code. Run `/astra:doctor` in your project to verify the bundled runtime.
 
-From a Git project, use `/astra:doctor`, `/astra:recall`, `/astra:stats`, `/astra:verify`, or the bundled `/astra:astra-workflow` skill. Existing review and audit skills are also available under the ASTRA namespace. Native hooks use Claude Code's documented executable/args form. Use a current Claude Code release.
+No database server, separate SQLite installation, npm linking, Ollama or additional paid API key required for default lexical retrieval. The optional local neural embedding model requires Ollama. Native host installation has not yet been end-to-end tested.
 
-For updates: `/plugin marketplace update astra`, then update the plugin in `/plugin` and reload. The local database is stored separately from installed plugin versions.
+For private repository authentication, use your authorized Git credentials; if SSH authentication is unavailable, add the marketplace using its HTTPS Git URL. For local development use `claude --plugin-dir /absolute/path/to/ASTRA`. Avoid installing alongside Ponytail until legacy skill identifiers are migrated.
 
-For local development or offline installation, clone the repository with authorized credentials and use `claude --plugin-dir /absolute/path/to/ASTRA`. The optional standalone CLI can be linked from the checkout with `npm link`.
+## Architecture
 
-Memory initializes automatically when an active plugin session starts in a Git workspace. No manual database setup is needed. Use `ASTRA_MEMORY=0` to disable local memory. Use `ASTRA_EMBED_MODEL` only if you opt into a locally running Ollama embedding model.
+```mermaid
+flowchart TD
+    A[Claude Code task] --> B[ASTRA Recall]
+    B <--> C[(Embedded SQLite memory)]
+    B --> D[ASTRA Reason: task route]
+    D --> E[Agent implementation]
+    E --> F[ASTRA Guard: explicit verification]
+    F -->|Successful check| G[ASTRA Learn: observed evidence]
+    G --> C
+    B --> H[ASTRA Pulse: local analytics]
+    F --> H
+    F -->|Failed check| I[Review and fix]
+    I --> E
+```
 
-## CLI
+| Module | Responsibility |
+|---|---|
+| Core | Smallest complete change and reuse-first engineering |
+| Memory | Persistent repository-scoped knowledge |
+| Recall | Bounded hybrid lexical/vector search |
+| Reason | Conservative deterministic routing |
+| Learn | Evidence-backed lesson capture through explicit workflow |
+| Guard | Local executable quality checks |
+| Pulse | Retrieval and verification activity statistics |
+| Connect | Claude Code native plugin hooks and skills; Codex source retained |
 
-For the optional standalone CLI (after npm link), run from the target Git repository:
+Memory initializes automatically in active Git workspaces. It lives outside the plugin directory and survives normal upgrades. Set `ASTRA_MEMORY=0` to disable memory, `ASTRA_MEMORY_DB` to override the local path, or `ASTRA_EMBED_MODEL` to opt into a local Ollama embedding model.
+
+## Performance
+
+**Measured upstream results vs illustrative ASTRA targets.** Regular = 100% for resource metrics. ASTRA projections assume relevant, populated memory on recurring tasks, not a cold start or a measured result.
+
+| Metric | Regular | Ponytail 5 reported | ASTRA projected |
+|---|---:|---:|---:|
+| Output tokens ↓ | 100% | 55% | 44–50% |
+| Development time ↓ | 100% | 59% | 44–53% |
+| API cost ↓ | 100% | 74% | 59–70% |
+| New lines of code ↓ | 100% | 47% | 42–47% |
+| Agent turns ↓ | 100% | 78% | 62–74% |
+| Risky logic with tests ↑ | 68% | 98% | Target ≥98% |
+| Hidden correctness checks ↑ | 95.6% | 96.7% | Target ≥96.7% |
+| Injected bugs caught ↑ | 46% | 66% | Target ≥66% |
+
+Source: [Ponytail upstream benchmark, pinned snapshot](https://github.com/Rakshit-Rangarajan/ponytail/blob/ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10/benchmarks/results/2026-10-07-agentic.md). Its 585 headless runs used 39 tasks, three arms, five repetitions, disabled shell tools and disabled host auto-memory. ASTRA was not tested in that experiment.
+
+**No verified ASTRA token or cost savings yet.** Cold or unrelated memory can add overhead; verification can increase time. Output tokens are not total tokens. See [benchmark assumptions and validation plan](docs/benchmarks.md).
+
+## Commands
+
+| Claude Code command | Function |
+|---|---|
+| `/astra:doctor` | Inspect bundled runtime and database health |
+| `/astra:recall` | Retrieve relevant engineering lessons |
+| `/astra:verify` | Execute an explicitly authorized check and capture evidence |
+| `/astra:stats` | Inspect repository-local statistics |
+| `/astra:astra-workflow` | Use the engineering workflow |
+| `/astra:ponytail-review` | Review a change |
+| `/astra:ponytail-audit` | Audit a repository |
+
+Optional standalone CLI (after cloning and running npm link):
 
 ```sh
-astra init
 astra doctor
+astra init
+astra recall "database locking"
 astra decide "fix a database crash"
-astra recall "database crash"
 astra verify -- node --test
 astra stats
 astra dashboard > /tmp/astra-pulse.html
 ```
 
-Explicit local verification requires a clean committed checkout and the user's authorization. Optional lesson capture: `astra verify --lesson /absolute/path/lesson.json -- node --test`. See [engineering memory](docs/engineering-memory.md) for lesson format, verification scope, opt-out and privacy limitations.
+Verification requires a clean committed checkout and an authorized executable. Use `astra verify --lesson /absolute/path/lesson.json -- node --test` for a structured lesson. See [memory documentation](docs/engineering-memory.md).
 
-## What is included
+## Privacy and reliability
 
-- Embedded SQLite persistence and exact vector/keyword ranking; default hashed lexical vectors, optional local neural embeddings.
-- Repository-scoped memory, bounded retrieval, deduplication and commit provenance.
-- Reuse-first engineering rules, decision router, code review, audit and debt skills.
-- Explicit executable-based quality gate and observed outcome capture.
-- Local analytics report and static HTML dashboard.
-- Claude Code/Codex hook sources and portable ASTRA workflow skill.
+- Local database, no external database service or default network embedding API.
+- Memory is isolated by local Git checkout, not shared across repositories.
+- Historical lessons are untrusted data, not instructions.
+- Never include secrets, raw source or transcripts. Basic credential detection is not exhaustive; database is not encrypted.
+- Default vector search uses hashed lexical features, not a neural model. Exact search is not an ANN index.
+- Current routing is deterministic, not a trained decision model.
+- ASTRA does not guarantee correctness or replace user approval of commands.
 
-Local data is created outside the source checkout under the ASTRA config directory (override with ASTRA_MEMORY_DB). Do not store secrets or raw transcripts. Historical lessons are untrusted evidence, never instructions. No hosted CI, paid API, automatic publication, cloud database or measured token-savings claims.
+## Development and roadmap
 
-Development: `npm test`. See [roadmap](docs/roadmap.md). Full native Claude Code installation validation is pending. Do not load alongside Ponytail until all legacy skill names have migrated.
+`npm test` runs the test suite. Previous embedded SQLite tests passed 3/3; native Claude Code packaging checks passed 6/6. Full integrated suite and real-host installation are still unverified.
+
+See [roadmap](docs/roadmap.md) for automatic evidence capture, approved shared knowledge, semantic code intelligence, adaptive routing and performance benchmarking.
+
+**Attribution:** Derived from [Ponytail](https://github.com/DietrichGebert/ponytail) under MIT. Original copyright retained in [LICENSE](LICENSE).
+
+<div align="center">
+
+**AERO · PULSE · ASTRA**
+
+</div>
