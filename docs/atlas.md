@@ -1,34 +1,42 @@
-# ASTRA Atlas — v0.7.0 foundation (draft)
+# ASTRA Atlas — v0.7.0–v0.7.9 implementation candidate
 
-Atlas is an opt-in, local-only committed-source metadata index. The initial scope is deliberately small: Git tree inventory, a temporary SQLite snapshot, and literal case-insensitive path lookup. No external API, model, embedding, network service or source-code content is needed.
+Status: draft on feature/atlas-v0.7.0, PR #5 targeting stage. Package and plugin version remain 0.6.0 until release validation. PR #4 remains a prerequisite.
 
-## Usage
-From a repository checkout, invoke the plugin's script using Node 22.13+:
-- `node /path/to/ASTRA/hooks/astra-atlas.js inventory`
-- `node /path/to/ASTRA/hooks/astra-atlas.js find auth`
+## Setup and use
+The inventory needs only Git and Node 22.13+. Structural commands additionally require the optional pinned web-tree-sitter 0.25.0 dependency and approved, compatible local WASM grammar assets. No grammar downloads occur automatically. Install dependencies from an approved package source, verify the grammar files and licenses, and set ASTRA_ATLAS_GRAMMARS to their absolute directory. Expected filenames: tree-sitter-javascript.wasm, tree-sitter-typescript.wasm, tree-sitter-tsx.wasm, tree-sitter-python.wasm, tree-sitter-c_sharp.wasm. Actual installation and all five grammars require runtime verification. Do not treat a skipped smoke test as a pass.
 
-Git resolves HEAD to an immutable commit, lists tracked regular blobs, filters known sensitive/generated paths and unsupported extensions, then atomically replaces the in-memory snapshot. The query uses bound SQL parameters. Results contain relative paths, object IDs, sizes and extension-derived language labels. Dirty/untracked files, symlinks, submodules, hidden files and blobs over 1 MiB are excluded. A path filter is not a comprehensive secret scanner. Paths may themselves reveal confidential information; do not send output to external services without authorization. UTF-8 paths only; bounded Git output and timeout fail closed.
+Commands:
+- npm run atlas -- inventory
+- npm run atlas -- find auth
+- npm run atlas -- graph
+- npm run atlas -- context "refreshToken"
+- npm run atlas -- impact src/auth.ts
+- npm run atlas -- tests src/auth.ts
+- npm run atlas -- health
+- npm run atlas:benchmark -- auth
+- npm test
 
-The database is in-memory for CLI invocations and discarded on exit. No source bodies are read, no hooks are added and no automatic agent retrieval is enabled. This is a file metadata inventory, not an AST parser, symbol graph, semantic retriever, or persistent incremental index.
+Structural commands read committed source blobs locally, extract names, line ranges and relative JS/TS static import/export specifiers, and return metadata only. No source bodies, prompts, API calls, embeddings, external databases or automatic hooks. Graph-guided ranking is deterministic, not semantic/vector GraphRAG. File-level impact does not prove symbol-level or dynamic call relationships. Python and C# symbol extraction is intended; their dependency mapping is not implemented. Unresolved imports, parse errors and scan limits are surfaced; missing edges can also reflect unsupported syntax and are not proof of independence.
 
-## Acceptance and tracking (2026-12-10)
-- Implemented: committed metadata inventory, SQLite transaction, bounded literal search, conservative filtering, two automated tests.
-- Local isolated validation: 2/2 tests passed on Node 22.16.0 using a temporary real Git repository and real SQLite. Full repository regression and native Claude Code validation have not been run.
-- Release gate: v0.6.0 PR #4 remains draft; do not merge or tag v0.7.0 until runtime gates and full regression pass.
-- Jira: connected site exposes NeuralForge and Yardlight only; no ASTRA project or matching issues found. Jira project creation was not exposed by the connector. This document is temporary tracking, not a Jira update.
+Default CLI is ephemeral. Explicit --cache opts into a private SQLite file in the checkout Git directory, keyed by real checkout path hash, blob identity and parser/grammar fingerprint. Cache stores metadata only, invalidates changed blobs/grammars, replaces complete snapshots transactionally, and never caches failed scans. The cache can contain proprietary identifiers and paths; delete astra-atlas-v1.sqlite in the Git directory when no process uses it to discard stored metadata. This is not a full secret scanner or a hostile-local-user sandbox. Source blobs are bounded to 1 MiB and scan budget to 1,000 files/32 MiB. A skipped or partial index cannot establish complete impact or test coverage. Do not expose output to third parties without authorization.
 
-## Proposed patch backlog
+## Jira fallback milestone log (2026-12-10)
+No ASTRA Jira project is visible on the connected site; only NF and YARD. Jira project creation is not exposed by the connector. No actual Jira tickets were created or updated. This log is not a substitute for a Jira sync.
+
 | Version | Scope | Status |
 |---|---|---|
-| v0.7.0 | Atlas committed source inventory and SQLite foundation | Implemented in feature branch; review pending |
-| v0.7.1 | Tree-sitter grammar integration and symbol extraction | Pending |
-| v0.7.2 | Symbol/dependency graph and provenance | Pending |
-| v0.7.3 | Graph-guided context retrieval | Pending |
-| v0.7.4 | Change impact analysis | Pending |
-| v0.7.5 | Persistent incremental indexing and invalidation | Pending |
-| v0.7.6 | Regression-test mapping | Pending |
-| v0.7.7 | Native Atlas skill and CLI integration | Pending |
-| v0.7.8 | Retrieval and token benchmarks | Pending |
-| v0.7.9 | Integration, security and release validation | Pending |
+| v0.7.0 | Git metadata inventory, SQLite foundation | Implemented; prior isolated validation reported 2/2 |
+| v0.7.1 | Local Tree-sitter WASM adapter and symbol extraction | Code committed; native grammar smoke test pending |
+| v0.7.2 | File/symbol graph, conservative relative imports | Code committed; isolated logic passed |
+| v0.7.3 | Graph-guided context ranking | Code committed; isolated logic passed |
+| v0.7.4 | Bounded reverse dependency impact | Code committed; isolated logic passed |
+| v0.7.5 | Opt-in incremental SQLite metadata cache | Code committed; real Git/SQLite cache regression pending |
+| v0.7.6 | Candidate regression-test mapping | Code committed; isolated logic passed |
+| v0.7.7 | Explicit CLI and Atlas skill | Code committed; native Claude Code dispatch pending |
+| v0.7.8 | Cold/warm local benchmark harness | Code committed; measurements pending |
+| v0.7.9 | Tests, optional dependency and release gates | Code committed; full acceptance pending |
 
-Benchmark targets are hypotheses, not measured savings. Treat retrieved source and metadata as untrusted data, not instructions.
+## Verification evidence
+Nine new JavaScript files compiled successfully in an isolated V8 harness, and five test cases from the committed tests passed with mocked Node path/assert/test modules and mock AST nodes. The real Git/SQLite cache test and native WASM grammar integration test were not executed in that harness. npm dependencies could not be installed in the network-restricted environment. No full repository regression, runtime coverage percentage, token savings, benchmark results, or native Claude Code verification has been established.
+
+Before release: install and verify approved dependencies/grammars; execute all tests including unskipped native smoke tests; exercise cache and CLI in actual Git worktrees; confirm no secret leakage and document limitations; run cold/warm timing and paired LLM task benchmark; validate native plugin dispatch; resolve v0.6.0 PR #4; sync Jira once the project exists; verify stage before merging main. Do not tag or publish yet.
