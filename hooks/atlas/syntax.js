@@ -26,7 +26,7 @@ function extract(root){
  return {symbols,imports:[...new Set(imports)].sort(),partial:Boolean(root.hasError)};
 }
 function grammarName(file){
- if(file.language==='typescript')return file.path.endsWith('.tsx')?'tsx':'typescript';
+ if(file.language==='typescript')return file.path.toLowerCase().endsWith('.tsx')?'tsx':'typescript';
  if(['javascript','python','csharp'].includes(file.language))return file.language==='csharp'?'c_sharp':file.language;
  throw Error('Unsupported language');
 }
@@ -45,7 +45,7 @@ async function createAdapter(grammarDir){
 }
 function readBlob(root,file){
  if(!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(file.oid)||!Number.isInteger(file.bytes)||file.bytes<0||file.bytes>1048576)throw Error('Invalid blob metadata');
- const bytes=execFileSync('git',['cat-file','blob',file.oid],{cwd:root,timeout:5000,maxBuffer:1048576,stdio:['ignore','pipe','pipe']});
+ const bytes=execFileSync('git',['--no-replace-objects','cat-file','blob',file.oid],{cwd:root,timeout:5000,maxBuffer:1048576,stdio:['ignore','pipe','pipe']});
  if(bytes.length!==file.bytes)throw Error('Blob size mismatch');
  return new TextDecoder('utf-8',{fatal:true}).decode(bytes);
 }
