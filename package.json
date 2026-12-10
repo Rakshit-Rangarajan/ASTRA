@@ -11,8 +11,9 @@
     "astra": "./hooks/astra.js"
   },
   "scripts": {
-    "test": "node --test tests/memory.test.js tests/map.test.js tests/activation-map.test.js tests/hook-stdin-utf8.test.js tests/astra.test.js tests/vector-store.test.js tests/claude-plugin.test.js tests/branding.test.js tests/egm.test.js tests/evidence.test.js",
-    "doctor": "node hooks/astra.js doctor"
+    "test": "node --test tests/memory.test.js tests/map.test.js tests/activation-map.test.js tests/hook-stdin-utf8.test.js tests/astra.test.js tests/vector-store.test.js tests/claude-plugin.test.js tests/branding.test.js tests/egm.test.js tests/evidence.test.js tests/atlas.test.js",
+    "doctor": "node hooks/astra.js doctor",
+    "atlas": "node hooks/astra-atlas.js"
   },
   "files": [
     "hooks/",
