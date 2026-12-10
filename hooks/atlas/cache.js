@@ -37,7 +37,7 @@ async function collect(root,files,adapter,{db=null,version='uncached',maxFiles=1
    const cached=lookup?.get(repo,file.path,file.oid,version);
    const data=cached?JSON.parse(cached.payload):await adapter.parse(file,readBlob(root,file));
    if(!Array.isArray(data.symbols)||!Array.isArray(data.imports)||typeof data.partial!=='boolean')throw Error('Invalid syntax record');
-   records.push({path:file.path,oid:file.oid,...data});if(cached)reused++;else parsed++;
+   records.push({path:file.path,oid:file.oid,symbols:data.symbols,imports:data.imports,partial:data.partial});if(cached)reused++;else parsed++;
   }catch{errors.push({path:file.path,reason:'parse-or-read-failed'});}
  }
  if(db&&!truncated&&errors.length===0){
