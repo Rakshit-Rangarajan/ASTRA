@@ -11,9 +11,10 @@
     "astra": "./hooks/astra.js"
   },
   "scripts": {
-    "test": "node --test tests/memory.test.js tests/map.test.js tests/activation-map.test.js tests/hook-stdin-utf8.test.js tests/astra.test.js tests/vector-store.test.js tests/claude-plugin.test.js tests/branding.test.js tests/egm.test.js tests/evidence.test.js tests/atlas.test.js",
+    "test": "node --test tests/memory.test.js tests/map.test.js tests/activation-map.test.js tests/hook-stdin-utf8.test.js tests/astra.test.js tests/vector-store.test.js tests/claude-plugin.test.js tests/branding.test.js tests/egm.test.js tests/evidence.test.js tests/atlas.test.js tests/atlas-intelligence.test.js",
     "doctor": "node hooks/astra.js doctor",
-    "atlas": "node hooks/astra-atlas.js"
+    "atlas": "node hooks/atlas/cli.js",
+    "atlas:benchmark": "node hooks/atlas/benchmark.js"
   },
   "files": [
     "hooks/",
@@ -26,5 +27,8 @@
     ".codex-plugin/",
     "agents/",
     "third-party/"
-  ]
+  ],
+  "optionalDependencies": {
+    "web-tree-sitter": "0.25.0"
+  }
 }
