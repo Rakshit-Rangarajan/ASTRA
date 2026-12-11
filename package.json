@@ -23,7 +23,8 @@
     "test:policy": "node --test tests/context-policy.test.js tests/context-policy-hooks.test.js",
     "test:retention": "node --test tests/retention.test.js tests/retention-integration.test.js",
     "test:reviewer": "node --test tests/reviewer-gate.test.js",
-    "secure:gate": "node hooks/secure/release-gate.js"
+    "secure:gate": "node hooks/secure/release-gate.js",
+    "test:secure:native": "node --test tests/native-keyring.test.js"
   },
   "files": [
     "hooks/",
