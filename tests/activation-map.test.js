@@ -54,11 +54,8 @@ for (const scenario of ['blocked', 'failed', 'oversized', 'successful', 'disable
     assert.equal(output.hookEventName, 'SessionStart');
     assert.match(output.additionalContext, /ASTRA MODE ACTIVE — level: full/);
     assert.match(output.additionalContext, /Never cut:/);
-    if (scenario === 'successful') {
-      assert.match(output.additionalContext, /Codebase map[^]*lib\/: usefulHelper/);
-    } else {
-      assert.doesNotMatch(output.additionalContext, /Codebase map|unexpected map|x{1000}/);
-    }
+    // Without a verified host adapter even a valid map must not enter host context.
+    assert.doesNotMatch(output.additionalContext, /Codebase map|usefulHelper|unexpected map|x{1000}/);
     assert.equal(fs.existsSync(path.join(workspace, 'map-ran')), false);
   });
 }
