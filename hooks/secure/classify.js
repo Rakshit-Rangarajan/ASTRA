@@ -23,8 +23,10 @@ function classify(value){
 }
 function classifyPath(value){
  const result=classify(value);if(result.action==='deny')return result;
- if(!value||value.length>200||/[\x00-\x1f\x7f\\:]/.test(value)||value.split('/').some(p=>!p||p==='.'||p==='..'))return {action:'deny',categories:['unsafe-path']};
- if(value.split('/').some(p=>/^(?:\.env(?:\..*)?|\.npmrc|\.netrc|\.pypirc|id_(?:rsa|ed25519|ecdsa|dsa)(?:\.pub)?|secrets?|credentials?)$/i.test(p)||/\.(?:pem|key|p12|pfx|jks|kdbx)$/i.test(p)))return {action:'deny',categories:['sensitive-path']};
+ for(const candidate of new Set([value,value.normalize('NFKC').replace(/[\u200b-\u200f\u2060\ufeff]/g,'')])){
+  if(!candidate||candidate.length>200||/[\x00-\x1f\x7f\\:]/.test(candidate)||candidate.split('/').some(p=>!p||p==='.'||p==='..'))return {action:'deny',categories:['unsafe-path']};
+  if(candidate.split('/').some(p=>/^(?:\.env(?:\..*)?|\.npmrc|\.netrc|\.pypirc|id_(?:rsa|ed25519|ecdsa|dsa)(?:\.pub)?|(?:secrets?|credentials?)(?:\.[a-z0-9_-]+)?)$/i.test(p)||/\.(?:pem|key|p12|pfx|jks|kdbx)$/i.test(p)))return {action:'deny',categories:['sensitive-path']};
+ }
  return result;
 }
 const fields=['issue','rootCause','change','evidence','lesson'];
