@@ -8,6 +8,14 @@ function privateDir(dir){const st=fs.lstatSync(dir);if(!st.isDirectory()||fs.rea
 function regular(file){const st=fs.lstatSync(file);if(!st.isFile()||st.nlink!==1||st.uid!==process.getuid()||(st.mode&0o077)!==0)throw Error('Unsafe managed file');}
 function syncDir(dir){const fd=fs.openSync(dir,fs.constants.O_RDONLY|fs.constants.O_DIRECTORY|fs.constants.O_NOFOLLOW);try{fs.fsyncSync(fd);}finally{fs.closeSync(fd);}}
 function discard(file){try{regular(file);}catch(e){if(e.code==='ENOENT')return 0;throw e;}fs.unlinkSync(file);syncDir(path.dirname(file));return 1;}
+// Prune authenticated managed backup before publishing live expiry/restore, so a
+// later looser cutoff cannot resurrect records removed from that managed backup.
+function pruneBackup(backend,provider,scope,backup,limit,seal,required=false){
+ try{regular(backup);}catch(e){if(!required&&e.code==='ENOENT')return null;throw e;}
+ const {rows,keyId}=backend.load(provider,scope,backup),kept=rows.filter(r=>r.created>limit);
+ if(kept.length!==rows.length)backend.publishAtomic(backup,seal(provider,scope,keyId,kept));
+ return kept;
+}
 function expire(db,scope,days,now){return db.prepare('DELETE FROM lessons WHERE repo=? AND created<=?').run(scope,cutoff(days,now)).changes;}
 function receipt(file,operation,records,days,now){
  if(!operations.includes(operation)||!Number.isSafeInteger(records)||records<0||!Number.isSafeInteger(now)||now<0)throw Error('Invalid audit metadata');
@@ -21,13 +29,13 @@ async function maintain({backend,provider,repo,file,operation,days=null,now=Date
  const timed=['expire','restore'].includes(operation);if(timed)cutoff(days,now);else if(days!==null)throw Error('Unexpected retention window');
  privateDir(path.dirname(file));const backup=file+'.backup.enc';
  const records=await backend.change(provider,repo.id,file,db=>{
-  if(operation==='expire')return expire(db,repo.id,days,now);
+  if(operation==='expire'){pruneBackup(backend,provider,repo.id,backup,cutoff(days,now),seal);return expire(db,repo.id,days,now);}
   if(operation==='discard-backup')return discard(backup);
   if(operation==='purge'){discard(backup);return db.prepare('DELETE FROM lessons WHERE repo=?').run(repo.id).changes;}
   if(operation==='backup'){
    const {rows,keyId}=backend.load(provider,repo.id,file);backend.publishAtomic(backup,seal(provider,repo.id,keyId,rows),{create:true});return rows.length;
   }
-  const {rows}=backend.load(provider,repo.id,backup),kept=rows.filter(r=>r.created>cutoff(days,now));
+  const kept=pruneBackup(backend,provider,repo.id,backup,cutoff(days,now),seal,true);
   db.prepare('DELETE FROM lessons WHERE repo=?').run(repo.id);
   const insert=db.prepare('INSERT INTO lessons VALUES (?,?,?,?,?,?,?,?)');for(const r of kept)insert.run(r.id,r.repo,r.commit_sha,r.body,r.lexical,r.model,r.embedding,r.created);
   return kept.length;
