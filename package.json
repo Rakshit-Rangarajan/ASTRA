@@ -11,15 +11,16 @@
     "astra": "./hooks/astra.js"
   },
   "scripts": {
-    "test": "node --test tests/memory.test.js tests/map.test.js tests/activation-map.test.js tests/hook-stdin-utf8.test.js tests/astra.test.js tests/vector-store.test.js tests/claude-plugin.test.js tests/branding.test.js tests/egm.test.js tests/evidence.test.js tests/atlas.test.js tests/atlas-intelligence.test.js tests/secure.test.js tests/secure-recovery.test.js tests/secure-store.test.js tests/classify.test.js tests/classify-integration.test.js tests/tenant-isolation.test.js",
+    "test": "node --test tests/memory.test.js tests/map.test.js tests/activation-map.test.js tests/hook-stdin-utf8.test.js tests/astra.test.js tests/vector-store.test.js tests/claude-plugin.test.js tests/branding.test.js tests/egm.test.js tests/evidence.test.js tests/atlas.test.js tests/atlas-intelligence.test.js tests/secure.test.js tests/secure-recovery.test.js tests/secure-store.test.js tests/classify.test.js tests/classify-integration.test.js tests/tenant-isolation.test.js tests/context-policy.test.js tests/context-policy-hooks.test.js",
     "doctor": "node hooks/astra.js doctor",
     "atlas": "node hooks/atlas/cli.js",
     "atlas:benchmark": "node hooks/atlas/benchmark.js",
-    "test:secure": "node --test tests/secure.test.js tests/secure-recovery.test.js tests/secure-store.test.js tests/classify.test.js tests/classify-integration.test.js tests/tenant-isolation.test.js",
+    "test:secure": "node --test tests/secure.test.js tests/secure-recovery.test.js tests/secure-store.test.js tests/classify.test.js tests/classify-integration.test.js tests/tenant-isolation.test.js tests/context-policy.test.js tests/context-policy-hooks.test.js",
     "secure": "node hooks/secure/cli.js",
     "test:classify": "node --test tests/classify.test.js tests/classify-integration.test.js",
     "test:tenant": "node --test tests/tenant-isolation.test.js",
-    "tenant": "node hooks/secure/tenant-cli.js"
+    "tenant": "node hooks/secure/tenant-cli.js",
+    "test:policy": "node --test tests/context-policy.test.js tests/context-policy-hooks.test.js"
   },
   "files": [
     "hooks/",
