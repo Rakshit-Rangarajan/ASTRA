@@ -50,6 +50,8 @@ function cleanLesson(input) {
 async function embed(s, model = process.env.ASTRA_EMBED_MODEL, repo) {
   // Direct embedding is disabled unless the caller's actual checkout matches the approved scope.
   try {
+    // Reject inherited Git routing overrides at this network boundary.
+    if (Object.keys(process.env).some(k=>/^GIT_/i.test(k))) return null;
     const current=project();
     if (!repo || repo.id!==current.id || repo.commit!==current.commit) return null;
     return await require('./secure/policy').localEmbed(s,model);
