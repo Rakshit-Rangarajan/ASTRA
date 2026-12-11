@@ -4,6 +4,7 @@ const fs=require('node:fs');
 const {DatabaseSync}=require('node:sqlite');
 const {open,seal,publish}=require('./snapshot');
 const vectors=require('../astra-vector-store');
+const {classify,lessonAllowed}=require('./classify');
 const MAX_ROWS=1000,MAX_BYTES=16*1024*1024;
 const columns=['id','repo','commit_sha','body','lexical','model','embedding','created'];
 function validate(rows,repo){
@@ -14,7 +15,7 @@ function validate(rows,repo){
   if(!/^[a-f0-9]{64}$/.test(r.id)||r.repo!==repo||seen.has(r.id)||!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(r.commit_sha)||!Number.isSafeInteger(r.created)||r.created<0)throw Error('Invalid lesson identity');seen.add(r.id);
   if(typeof r.body!=='string'||r.body.length>12000||typeof r.lexical!=='string'||r.lexical.length>10000||!(r.model===null||typeof r.model==='string'&&r.model.length<=256)||!(r.embedding===null||typeof r.embedding==='string'&&r.embedding.length<=200000)||(r.model===null)!==(r.embedding===null))throw Error('Invalid lesson fields');
   const body=JSON.parse(r.body),lex=JSON.parse(r.lexical),vec=r.embedding===null?null:JSON.parse(r.embedding);
-  if(!body||typeof body!=='object'||Array.isArray(body)||!Array.isArray(lex)||lex.length!==256||!lex.every(Number.isFinite)||vec!==null&&(!Array.isArray(vec)||!vec.length||vec.length>8192||!vec.every(Number.isFinite)))throw Error('Invalid lesson payload');
+  if(!lessonAllowed(body)||r.model!==null&&classify(r.model).action!=='allow'||!Array.isArray(lex)||lex.length!==256||!lex.every(Number.isFinite)||vec!==null&&(!Array.isArray(vec)||!vec.length||vec.length>8192||!vec.every(Number.isFinite)))throw Error('Invalid lesson payload');
   bytes+=Buffer.byteLength(JSON.stringify(r));if(bytes>MAX_BYTES-2000)throw Error('Lesson payload budget exceeded');
   return Object.fromEntries(columns.map(k=>[k,r[k]]));
  });
