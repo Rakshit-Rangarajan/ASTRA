@@ -1,5 +1,8 @@
 #!/usr/bin/env node
 // Claude Code / Codex: default-local retrieval, never blocks coding if unavailable.
+const {hostContextAllowed}=require('./secure/policy');
+// No workspace-derived host context without an independently verified host adapter.
+if (!hostContextAllowed()) process.exit(0);
 const memory = require('./astra-memory');
 if (!memory.enabled()) process.exit(0);
 const path = require('node:path');

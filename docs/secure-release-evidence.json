@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "reviewedAt": "2026-12-11",
+  "reviewedHead": "c450932e9a71e018bffe07bc8d6fff1053ae9adf",
+  "checks": {
+    "review": {
+      "status": "blocked",
+      "evidence": "Independent security reviewer unavailable; author-side assessment only."
+    },
+    "dependencies": {
+      "status": "blocked",
+      "evidence": "package-lock.json absent; exact optional web-tree-sitter 0.25.0 pin reviewed against public npm/Snyk metadata (https://www.npmjs.com/package/web-tree-sitter?activeTab=versions and https://security.snyk.io/package/npm/web-tree-sitter), no package-specific vulnerability clearance claimed. Registry/DNS unavailable; no verified integrity lock, npm audit, installed dependency or grammar provenance."
+    },
+    "regression": {
+      "status": "partial",
+      "evidence": "11/11 scoped Node 22.16.0 tests passed on hash-matched source/test copies, real SQLite/AES-GCM, including actual managed backup lifecycle. Default config replaced by a fail-fast stub not exercised in fixture. Full checkout unavailable due DNS; no PR CI run; no full suite or native host validation."
+    },
+    "keyring": {
+      "status": "blocked",
+      "evidence": "Explicit test:secure:native created (actual Secret Service create/read/rotation, isolated synthetic keys, cleanup). Attempt failed prerequisite: /usr/bin/secret-tool ENOENT. No actual provider success or recovery evidence."
+    },
+    "storage": {
+      "status": "partial",
+      "evidence": "Opt-in encrypted lessons only; default memory, check events, Atlas cache, legacy files and backups remain outside protection."
+    },
+    "classification": {
+      "status": "partial",
+      "evidence": "Seeded fixtures passed previously; heuristics are not comprehensive DLP, native paths not fully reviewed."
+    },
+    "isolation": {
+      "status": "partial",
+      "evidence": "Checkout and local scope fixtures passed previously; no enterprise identity or hostile same-user protection; full tenant store integration pending."
+    },
+    "host-egress": {
+      "status": "blocked",
+      "evidence": "AS-92 denies automatic dynamic context. Actual managed host destination, retention and egress enforcement not verified."
+    },
+    "reviewer-sandbox": {
+      "status": "partial",
+      "evidence": "AS-93 three Node tests and controlled namespace probe passed; no actual reviewer process or local inference verified."
+    },
+    "retention": {
+      "status": "partial",
+      "evidence": "Real encrypted managed backup/expiry/restore/purge test now passed. Prune expired authenticated managed backup before live expiry/restore to prevent longer-window resurrection; 11/11 scoped suite passed. Trusted persistent TTL, external copies, power-loss coordination and tamper-evident receipts remain unresolved."
+    },
+    "company-approval": {
+      "status": "blocked",
+      "evidence": "No documented approval for proprietary deployment."
+    }
+  }
+}

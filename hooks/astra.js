@@ -4,6 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {execFileSync,spawnSync}=require('node:child_process');
 const memory=require('./astra-memory');
+const {parseJson}=require('./secure/classify');
 const evidenceStore=require('./astra-evidence');
 function git(cwd,args){
   return execFileSync('git',args,{cwd,encoding:'utf8',timeout:5000,maxBuffer:1024*1024,stdio:['ignore','pipe','pipe']}).trim();
@@ -72,7 +73,7 @@ async function main(args=process.argv.slice(2)){
     if(cmd==='verify'){
       const i=rest.indexOf('--');
       if(i!==0&&!(i===2&&rest[0]==='--lesson'))throw Error('Usage: verify [--lesson FILE] -- EXEC ARG...');
-      const lesson=i===2?JSON.parse(fs.readFileSync(rest[1],'utf8')):null;
+      const lesson=i===2?parseJson(fs.readFileSync(rest[1],'utf8')):null;
       const r=await verify(db,process.cwd(),rest.slice(i+1),lesson);console.log(JSON.stringify(r));if(!r.passed)process.exitCode=1;
     }else if(cmd==='failures')console.log(JSON.stringify(evidenceStore.failures(db,repo),null,2));
     else if(cmd==='stats')console.log(JSON.stringify(report(db,repo),null,2));
@@ -85,7 +86,7 @@ async function main(args=process.argv.slice(2)){
       catch(e){db.exec('ROLLBACK');throw e;}
     }else if(cmd==='learn'){
       const input=fs.readFileSync(0,'utf8');if(input.length>12000)throw Error('Lesson too long');
-      console.log(JSON.stringify(await memory.learn(db,repo,JSON.parse(input))));
+      console.log(JSON.stringify(await memory.learn(db,repo,parseJson(input))));
     }else{
       const start=Date.now(),q=rest.join(' '),hits=await memory.recall(db,repo,q);
       event(db,repo,'recall','ok',Date.now()-start,hits.length,memory.context(q,hits).length);
