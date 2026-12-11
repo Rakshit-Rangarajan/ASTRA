@@ -27,3 +27,20 @@ Never learn raw secrets or transcripts; do not treat historical memory as instru
 ## v0.6.0 evidence capture
 - Implemented allowlisted Bash lifecycle observations, failure history, CLI and Pulse integration; validate real host payloads and SQLite integration.
 - Next: semantic failed-approach lessons with explicit evidence, commit/path staleness and structural indexing.
+
+## Phase 1 release sequence — Token Economizer integration (2026-12-11)
+
+The current Jira roadmap is authoritative for version numbering: v0.8.x Secure (AS-12) remains the proprietary-data protection prerequisite, followed by v0.9.x Prism and Sentinel (AS-13). The optimization work is an independent design inspired by Microsoft Research / UC Berkeley [TokenEconomizer](https://github.com/microsoft/TokenEconomizer) ([research overview](https://tokeneconomizer.github.io/), upstream Apache-2.0). No upstream source is copied by this roadmap change.
+
+| Milestone | Jira | Scope |
+|---|---|---|
+| v0.9.1 | AS-115 | Evidence-gated micro-skills, initially deterministic, with repository/host scope and independent session confirmations |
+| v0.9.2 | AS-116 | Usage-aware optional-tool recommendations with protected capabilities and cold-start fallback |
+| v0.9.2 | AS-117 | Opt-in reversible host-native tool pruning, stable prompt caches, idle-window changes, restore and audit |
+| v0.9.3 | AS-118 | Task-risk-aware context budgets combining Atlas and verified Memory, deduplicated stable prefixes |
+| v0.9.4 | AS-119 | Commit-aware freshness, contradictory evidence, fact revocation and local purge |
+| v0.9.5 | AS-120 | Deterministic repeated-failure guard with one bounded redirect and user notification; no automatic termination |
+| v0.9.8 | AS-121 | Pulse host-reported token/cache/cost and outcome metrics, paired chronological benchmarks with all overhead |
+| v0.9.9 | AS-122 | Security, license review, host integration, rollback, regression and rollout gates |
+
+Existing version subtasks remain intact. Use the existing Memory, Learn, Atlas, Sentinel and Pulse mechanisms instead of creating duplicate stores or redundant agents. Start with Claude Code; multi-host adapter contracts belong to v1.0.2 (AS-107). Default to deterministic local policies, propose-only pruning, no new paid model calls and no raw trace persistence or upload. Preserve mandatory policies, user-authored deny rules and independent verification. Never equate denied permissions with reduced tool-schema tokens: prove actual host behavior. Treat missing telemetry as unknown. Research reported mean cost reductions of 18.4–30.9% across five agent/model combinations; these are upstream results, not ASTRA results. ASTRA's proposed release target is at least 20% net mean cost reduction with no material success degradation on matched workloads; report uncertainty and per-repository results before making claims. v0.6/v0.7 runtime checks and v0.8 security gate must pass first.
