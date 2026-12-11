@@ -12,6 +12,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 const { getDefaultMode, getClaudeDir, isShellSafe } = require('./astra-config');
 const { getAstraInstructions } = require('./astra-instructions');
+const {hostContextAllowed}=require('./secure/policy');
 const {
   clearMode,
   cursorRuleNotice,
@@ -44,7 +45,7 @@ function activate(mode) {
     const rule = cursorRulePath();
     if (rule) {
       try {
-        writeHookOutput('SessionStart', mode, cursorRuleNotice(rule));
+        writeHookOutput('SessionStart', mode, hostContextAllowed() ? cursorRuleNotice(rule) : 'ASTRA: always-on Cursor rule is active; no workspace context injected.');
       } catch (e) {
         // Silent fail — stdout closed/EPIPE at hook exit must not surface as a hook failure
       }
@@ -63,7 +64,7 @@ function activate(mode) {
   let output = getAstraInstructions(mode);
   // Initialize the embedded store only for an enabled, active Git workspace.
   // SQLite comes with Node; an unsupported runtime must not block the agent.
-  if (!isCopilot && !isCursor && !isCodeBuddy) try {
+  if (hostContextAllowed() && !isCopilot && !isCursor && !isCodeBuddy) try {
     const ready = require('./astra-memory').initialize(projectDirForMemory());
     if (ready.enabled && ready.vectorSearch) output += '\n\nASTRA memory ready: local SQLite vector retrieval, no server required.';
   } catch (e) { /* no Git workspace or embedded SQLite unavailable; coding still works */ }
@@ -71,7 +72,7 @@ function activate(mode) {
   // 2b. Codebase map: what already exists, so "reuse first" costs no search. Fail open: the map
   // gets 3 s, well inside the 15 s hook limit, so a stalled map never costs the rules (#1079, #1157).
   // shortcut: a map slower than 3 s is still dropped; a cached per-repo map would lift that if it shows up.
-  if (mode !== 'review' && process.env.ASTRA_MAP !== '0') try {
+  if (hostContextAllowed() && mode !== 'review' && process.env.ASTRA_MAP !== '0') try {
     const map = execFileSync(process.execPath, [path.join(__dirname, 'astra-map.js')], {
       encoding: 'utf8', timeout: 3000, maxBuffer: 64 * 1024, stdio: ['ignore', 'pipe', 'ignore'],
     }).trimEnd();
@@ -79,7 +80,7 @@ function activate(mode) {
   } catch (e) { /* no map */ }
 
   // 3. Detect missing statusline config — nudge Claude to help set it up
-  if (process.env.ASTRA_STATUSLINE === '1' && !isCodex && !isCopilot && !isCursor && !isCodeBuddy) try {
+  if (hostContextAllowed() && process.env.ASTRA_STATUSLINE === '1' && !isCodex && !isCopilot && !isCursor && !isCodeBuddy) try {
     const isWindows = process.platform === 'win32';
     let statusCommand = null;
     if (fs.existsSync(settingsPath)) {
