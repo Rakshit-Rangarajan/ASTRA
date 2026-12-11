@@ -42,4 +42,5 @@ function redactFields(record,fieldNames){
  for(const name of fieldNames){if(!Object.hasOwn(record,name))continue;const value=record[name];output[name]=classify(value).action==='allow'?value:'[REDACTED]';}
  return output;
 }
-module.exports={classify,classifyPath,lessonAllowed,redactFields};
+function parseJson(value){try{return JSON.parse(value);}catch{throw Error('Invalid JSON payload');}}
+module.exports={classify,classifyPath,lessonAllowed,redactFields,parseJson};
