@@ -47,14 +47,12 @@ function cleanLesson(input) {
   out.paths = paths;
   return out;
 }
-async function embed(s, model = process.env.ASTRA_EMBED_MODEL) {
-  if (!model || restricted(s) || restricted(model)) return null;
+async function embed(s, model = process.env.ASTRA_EMBED_MODEL, repo) {
+  // Direct embedding is disabled unless the caller's actual checkout matches the approved scope.
   try {
-    // Intentionally loopback-only; no cloud fallback or paid API.
-    const r = await fetch('http://127.0.0.1:11434/api/embed', {method:'POST', redirect:'error', headers:{'Content-Type':'application/json'}, body:JSON.stringify({model,input:s.slice(0,6000)}), signal:AbortSignal.timeout(2200)});
-    if (!r.ok) return null;
-    const v = (await r.json()).embeddings?.[0];
-    return Array.isArray(v) && v.length > 0 && v.length <= 8192 && v.every(Number.isFinite) ? v : null;
+    const current=project();
+    if (!repo || repo.id!==current.id || repo.commit!==current.commit) return null;
+    return await require('./secure/policy').localEmbed(s,model);
   } catch { return null; }
 }
 async function learn(db, repo, input, embedding = embed) {
@@ -62,7 +60,7 @@ async function learn(db, repo, input, embedding = embed) {
   const text = Object.values(body).flat().join('\n');
   const id = hash(repo.id+'\n'+JSON.stringify(body));
   const model = process.env.ASTRA_EMBED_MODEL || '';
-  const v = model && !restricted(model) ? await embedding(text,model) : null;
+  const v = model && !restricted(model) ? await embedding(text,model,repo) : null;
   db.prepare('INSERT INTO lessons VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET commit_sha=excluded.commit_sha, model=COALESCE(excluded.model,lessons.model), embedding=COALESCE(excluded.embedding,lessons.embedding), created=excluded.created')
     .run(id, repo.id, repo.commit, JSON.stringify(body), JSON.stringify(lexical(text)), v ? model : null, v ? JSON.stringify(v) : null, Date.now());
   return {id, semantic:!!v, verification:'attested, not independently verified'};
@@ -74,7 +72,7 @@ async function recall(db, repo, query, embedding = embed) {
   const exists = db.prepare('SELECT 1 FROM lessons WHERE repo=? LIMIT 1').get(repo.id);
   if (!exists) return [];
   const hasModel = model && !restricted(model) && db.prepare('SELECT 1 FROM lessons WHERE repo=? AND model=? AND embedding IS NOT NULL LIMIT 1').get(repo.id,model);
-  const v = hasModel ? await embedding(q,model) : null;
+  const v = hasModel ? await embedding(q,model,repo) : null;
   return store.rank(db,repo.id,q,model,v).filter(m=>lessonAllowed(m.body)&&typeof m.id==='string'&&!restricted(m.id)&&typeof m.commit==='string'&&!restricted(m.commit));
 }
 // Deterministic routing recommendations, never authorization or permission changes.
