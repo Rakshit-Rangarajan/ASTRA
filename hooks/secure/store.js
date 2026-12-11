@@ -47,4 +47,4 @@ async function learn(provider,repo,file,input){return change(provider,repo.id,fi
 function recall(provider,repo,file,query){return withRead(provider,repo.id,file,db=>memory.recall(db,repo,query,async()=>null));}
 function migrate(provider,repo,keyId,source,file){location(file);const rows=readApproved(source,repo),encrypted=seal(provider,repo,keyId,rows);if(JSON.stringify(validate(open(provider,repo,encrypted),repo))!==JSON.stringify(rows))throw Error('Encrypted migration verification failed');publishAtomic(file,encrypted,{create:true});return {count:rows.length,keyId};}
 async function purge(provider,repo,file){return change(provider,repo.id,file,db=>db.prepare('DELETE FROM lessons WHERE repo=?').run(repo.id).changes);}
-module.exports={initialize,load,change,learn,recall,purge,migrate};
+module.exports={initialize,load,change,learn,recall,purge,migrate,publishAtomic};
