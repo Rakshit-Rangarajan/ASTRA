@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "reviewedAt": "2026-12-11",
+  "reviewedHead": "a36e9ee420ecc183d2678a16e5107fd7e8994edd",
+  "checks": {
+    "review": {
+      "status": "blocked",
+      "evidence": "Independent security reviewer unavailable; author-side assessment only."
+    },
+    "dependencies": {
+      "status": "blocked",
+      "evidence": "package-lock.json not found; dependency audit and native grammar provenance unverified."
+    },
+    "regression": {
+      "status": "partial",
+      "evidence": "Focused checks only; PR #7 head a36e9ee had no pull-request workflow runs; Git clone DNS failure. Prior v0.6 and v0.7 runtime gates still open."
+    },
+    "keyring": {
+      "status": "blocked",
+      "evidence": "AS-88 native Secret Service and key recovery not validated."
+    },
+    "storage": {
+      "status": "partial",
+      "evidence": "Opt-in encrypted lessons only; default memory, check events, Atlas cache, legacy files and backups remain outside protection."
+    },
+    "classification": {
+      "status": "partial",
+      "evidence": "Seeded fixtures passed previously; heuristics are not comprehensive DLP, native paths not fully reviewed."
+    },
+    "isolation": {
+      "status": "partial",
+      "evidence": "Checkout and local scope fixtures passed previously; no enterprise identity or hostile same-user protection; full tenant store integration pending."
+    },
+    "host-egress": {
+      "status": "blocked",
+      "evidence": "AS-92 denies automatic dynamic context. Actual managed host destination, retention and egress enforcement not verified."
+    },
+    "reviewer-sandbox": {
+      "status": "partial",
+      "evidence": "AS-93 three Node tests and controlled namespace probe passed; no actual reviewer process or local inference verified."
+    },
+    "retention": {
+      "status": "partial",
+      "evidence": "AS-94 four tests with injected backup adapter; no trusted persistent TTL, complete encrypted restore test, tamper-evident audit or managed backup expiry."
+    },
+    "company-approval": {
+      "status": "blocked",
+      "evidence": "No documented approval for proprietary deployment."
+    }
+  }
+}
