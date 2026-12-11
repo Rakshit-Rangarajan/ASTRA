@@ -1,5 +1,5 @@
 'use strict';
-const test=require('node:test');const assert=require('node:assert/strict');const {classify,classifyPath,lessonAllowed,redactFields}=require('../hooks/secure/classify');
+const test=require('node:test');const assert=require('node:assert/strict');const {classify,classifyPath,lessonAllowed,redactFields,parseJson}=require('../hooks/secure/classify');
 const fixtures=['-----BEGIN PRIVATE KEY-----','ghp_'+'x'.repeat(30),'"api_key": "synthetic-value"','Bearer '+'x'.repeat(24),'postgres://user:synthetic@localhost/db','https://example.invalid/?sig=synthetic-signature','eyJhbGciOiJIUzI1NiJ9.abcdefghijk.abcdefghijkl','test@example.invalid','CLIENT CONFIDENTIAL','pass\u200bword=synthetic-value'];
 test('seeded restricted strings are denied with category-only findings',()=>{for(const s of fixtures){const r=classify(s);assert.equal(r.action,'deny');assert.ok(r.categories.length);assert.ok(!JSON.stringify(r).includes(s));}});
 test('ordinary engineering language and identifiers remain allowed',()=>{for(const s of ['Fix authentication error','Rotate API keys safely','refreshToken method','SQLite database locked','password hashing uses salt','test passed'])assert.equal(classify(s).action,'allow',s);});
@@ -7,3 +7,4 @@ test('unsafe and sensitive paths rejected; ordinary relative paths accepted',()=
 test('structured allowlist rejects tainted legacy fields and unknown data',()=>{assert.equal(lessonAllowed({lesson:'SQLite database locked',paths:['db.js']}),true);for(const s of fixtures)assert.equal(lessonAllowed({lesson:s}),false);assert.equal(lessonAllowed({lesson:'safe',extra:'unsafe'}),false);assert.equal(lessonAllowed({lesson:'safe',paths:['.env']}),false);assert.equal(lessonAllowed({lesson:'safe',paths:'bad'}),false);});
 test('field redaction omits unknown fields and does not echo detected values',()=>{const r=redactFields({message:'Bearer '+'x'.repeat(24),status:'failed',extra:'private'},['message','status']);assert.deepEqual({...r},{message:'[REDACTED]',status:'failed'});});
 test('invalid and oversized inputs fail closed',()=>{for(const x of [null,42,{},'x'.repeat(12001)])assert.equal(classify(x).action,'deny');});
+test('malformed JSON errors never echo input',()=>{assert.throws(()=>parseJson('private-synthetic-malformed'),{message:'Invalid JSON payload'});assert.deepEqual(parseJson('{"ok":true}'),{ok:true});});
